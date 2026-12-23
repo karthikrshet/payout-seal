@@ -131,3 +131,16 @@ const { match, payouts } = verifyFile({ seal, bytes, policy });
 - `pain.001` files with namespace prefixes and NACHA batches other than PPD and CCD are refused for now.
 
 Read the [threat model](docs/THREAT_MODEL.md) before you use it with real money.
+
+## Development
+
+```bash
+npm run typecheck
+npm test
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE), by [Karthik Rajesh Shet](https://github.com/karthikrshet).
