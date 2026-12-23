@@ -118,3 +118,15 @@ function verifyCommand(path: string): void {
   line('Approved', `by ${approvers.join(', ')}`);
   line('Result', good(`safe to release, ${payouts.length} payouts`));
 }
+
+function releaseCommand(path: string): void {
+  const outPath = join(option('out'), basename(path));
+  const { entry, payouts } = release({
+    seal: readJson<Seal>(sealPath(path)), bytes: readFileSync(path), policy: readJson<Policy>(values.policy),
+    allowConverted: values.converted, logPath: values.log, outPath,
+  });
+  const book = existsSync(values.book) ? readJson<PayeeBook>(values.book) : {};
+  writeJson(values.book, rememberPayees(book, payouts));
+  line('Released', good(outPath));
+  line('Log', `entry ${entry.number}, head ${entry.hash}`);
+}
