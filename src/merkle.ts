@@ -35,3 +35,10 @@ export function merkleProof(leaves: readonly Uint8Array[], index: number): Proof
     ? [...merkleProof(left, index), { side: 'right', hash: merkleRoot(right).toString('base64url') }]
     : [...merkleProof(right, index - middle), { side: 'left', hash: merkleRoot(left).toString('base64url') }];
 }
+
+export function rootFromProof(leaf: Uint8Array, proof: readonly ProofStep[]): Buffer {
+  return proof.reduce((hash, step) => {
+    const sibling = Buffer.from(step.hash, 'base64url');
+    return step.side === 'left' ? hashNode(sibling, hash) : hashNode(hash, sibling);
+  }, hashLeaf(leaf));
+}
