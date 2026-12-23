@@ -44,3 +44,21 @@ export function isValidIban(account: string): boolean {
   for (const digit of digits) remainder = (remainder * 10 + Number(digit)) % 97;
   return remainder === 1;
 }
+
+export function makePayout(raw: Omit<Payout, 'amountMinor'> & { amountMinor: bigint }): Payout {
+  exponentOf(raw.currency);
+  const id = clean(raw.id, 'Payout id', true);
+  const account = code(raw.account, `${id}: account`, true);
+  if (/^[A-Z]{2}\d{2}[A-Z0-9]{11,}$/.test(account) && !isValidIban(account)) {
+    throw new SealError('INVALID_FILE', `${id}: IBAN ${account} has wrong check digits`);
+  }
+  return Object.freeze({
+    id,
+    payeeName: clean(raw.payeeName, `${id}: payee name`, true),
+    account,
+    bank: code(raw.bank, `${id}: bank code`, false),
+    amountMinor: raw.amountMinor,
+    currency: raw.currency,
+    reference: clean(raw.reference, `${id}: reference`, false),
+  });
+}
