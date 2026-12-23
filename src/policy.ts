@@ -64,3 +64,15 @@ export function checkPolicy(policy: Policy): Policy {
   if (!(policy.validHours > 0 && policy.validHours <= 168)) invalid('validHours must be between 0 and 168');
   return policy;
 }
+
+/** A currency without a tier is refused instead of slipping through. */
+export function approvalsNeeded(policy: Policy, totals: ReadonlyMap<string, bigint>, bankDetailsChanged: boolean): number {
+  let needed = bankDetailsChanged ? policy.approvalsForChangedBankDetails : 1;
+  for (const [currency, total] of totals) {
+    const matching = policy.tiers.filter((tier) =>
+      tier.currency === currency && total > parseAmount(tier.above, currency, true));
+    if (matching.length === 0) throw new SealError('NOT_ALLOWED', `The policy does not allow payouts in ${currency}`);
+    needed = Math.max(needed, ...matching.map(({ approvals }) => approvals));
+  }
+  return needed;
+}
