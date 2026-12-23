@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { approve, checkHead, checkProof, createSeal, parseFile, provePayout, readLog, release } from '../src/index.ts';
+import { appendLog, withLock } from '../src/log.ts';
+import { refuses, rows, team, toCsv, toPain001 } from './fixtures.ts';
+
+const { keys, policy } = team();
+
+function ready(list = rows) {
+  const bytes = toCsv(list);
+  let seal = createSeal({ bytes, fileName: 'p.csv', policy, maker: { id: 'alice', key: keys.alice } });
+  for (const id of ['bob', 'carol'] as const) seal = approve({ seal, bytes, policy, approver: { id, key: keys[id] } });
+  return { seal, bytes, policy };
+}
+function folder() {
+  const path = mkdtempSync(join(tmpdir(), 'payout-seal-'));
+  return { logPath: join(path, 'releases.log'), out: (name: string) => join(path, name) };
+}
+
+test('a second release of the same file is refused', () => {
+  const { logPath, out } = folder();
+  const input = { ...ready(), logPath };
+  release({ ...input, outPath: out('1.csv') });
+  assert.deepEqual(readFileSync(out('1.csv')), input.bytes);
+  refuses('ALREADY_RELEASED', () => release({ ...input, outPath: out('2.csv') }));
+  assert.equal(existsSync(out('2.csv')), false);
+});
