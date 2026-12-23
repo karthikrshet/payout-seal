@@ -45,3 +45,10 @@ test('swapping two amounts is refused even though the total is the same', () => 
   const bytes = toCsv([{ ...rows[0]!, amount: '840.50' }, { ...rows[1]!, amount: '12500.00' }, rows[2]!]);
   refuses('CONTENT_CHANGED', () => verifyFile({ seal, bytes, policy, now: NOW }), 'P-1002: amount changed');
 });
+
+test('a converted bank file is accepted only when asked for', () => {
+  const { seal } = sealed();
+  const bytes = toPain001();
+  refuses('CONTENT_CHANGED', () => verifyFile({ seal, bytes, policy, now: NOW }), 'converted file');
+  assert.equal(verifyFile({ seal, bytes, policy, now: NOW, allowConverted: true }).match, 'converted');
+});
