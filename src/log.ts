@@ -20,3 +20,23 @@ const START = hashFields('log-start', []).toString('base64url');
 const entryHash = (entry: Omit<LogEntry, 'hash'>): string => hashFields('log', [
   String(entry.number), entry.at, entry.event, entry.sealId, entry.root, entry.content, entry.note, entry.previous,
 ]).toString('base64url');
+
+/** Throws if any entry was changed, removed from the middle or reordered. */
+export function readLog(path: string): LogEntry[] {
+  if (!existsSync(path)) return [];
+  const entries = readFileSync(path, 'utf8').split('\n').filter(Boolean).map((line, index) => {
+    try {
+      return JSON.parse(line) as LogEntry;
+    } catch {
+      throw new SealError('LOG_BROKEN', `Log entry ${index + 1} cannot be read`);
+    }
+  });
+  let previous = START;
+  entries.forEach((entry, index) => {
+    if (entry.number !== index + 1 || entry.previous !== previous || entry.hash !== entryHash(entry)) {
+      throw new SealError('LOG_BROKEN', `Log entry ${index + 1} was changed`);
+    }
+    previous = entry.hash;
+  });
+  return entries;
+}
