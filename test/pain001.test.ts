@@ -33,3 +33,8 @@ test('other namespaces and prefixes are refused', () => {
   refuses('INVALID_FILE', () => parseFile(edit('pain.001.001.09', 'pain.008.001.08')));
   refuses('INVALID_FILE', () => parseFile(edit('<GrpHdr>', '<GrpHdr><x:Nm xmlns:x="y">a</x:Nm>')));
 });
+
+test('wrong counts and control sums are refused', () => {
+  refuses('INVALID_FILE', () => parseFile(edit('<NbOfTxs>3', '<NbOfTxs>4')), 'says 4');
+  refuses('INVALID_FILE', () => parseFile(edit(/<CtrlSum>[\d.]+/, '<CtrlSum>1.00')), 'control sum');
+});
