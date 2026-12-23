@@ -71,3 +71,12 @@ test('a maker cannot approve their own file', () => {
   const { bytes, seal } = sealed(rows, []);
   refuses('NOT_ALLOWED', () => approve({ seal, bytes, policy, approver: { id: 'alice', key: keys.alice }, payeeBook: book }));
 });
+
+test('one person cannot count twice', () => {
+  const { bytes, seal } = sealed(rows, ['bob']);
+  refuses('NOT_ALLOWED', () => approve({ seal, bytes, policy, approver: { id: 'bob', key: keys.bob }, payeeBook: book }));
+  const copied = { ...seal, approvals: [seal.approvals[0]!, seal.approvals[0]!] };
+  refuses('BAD_SIGNATURE', () => verifyFile({ seal: copied, bytes, policy, now: NOW }), 'twice');
+  const renamed = { ...seal, approvals: [seal.approvals[0]!, { ...seal.approvals[0]!, approver: 'carol' }] };
+  refuses('BAD_SIGNATURE', () => verifyFile({ seal: renamed, bytes, policy, now: NOW }), 'carol');
+});
