@@ -125,3 +125,8 @@ export function createSeal({ bytes, fileName, policy, maker, payeeBook = {}, now
   needed(unsigned, policy);
   return { ...unsigned, makerSignature: signBytes(statement(unsigned), maker.key), approvals: [] };
 }
+
+export function needed(seal: Unsigned, policy: Policy): number {
+  const sums = new Map(Object.entries(seal.totals).map(([currency, sum]) => [currency, BigInt(sum)]));
+  return approvalsNeeded(policy, sums, seal.warnings.some(({ kind }) => kind === 'BANK_DETAILS_CHANGED'));
+}
