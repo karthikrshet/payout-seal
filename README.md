@@ -36,3 +36,18 @@ npm run demo
 ```
 
 The demo creates three people, a policy and a payout file in a temporary folder, then plays through an attack.
+
+## Commands
+
+```bash
+npm run build && npm link
+
+payout-seal keygen --as alice
+payout-seal seal payouts.csv --as alice --key alice.key.json
+payout-seal approve payouts.csv --as bob --key bob.key.json
+payout-seal verify payouts.csv
+payout-seal release payouts.csv --out outbox
+payout-seal log releases.log
+```
+
+Upload the copy in `outbox`, not the original. It holds exactly the bytes that were checked.
