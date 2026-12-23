@@ -45,3 +45,15 @@ function option(name: 'as' | 'key' | 'out' | 'id'): string {
   if (!value) throw new SealError('INVALID_FILE', `Missing --${name}`);
   return value;
 }
+
+async function passphrase(): Promise<string> {
+  const fromEnvironment = process.env['PAYOUT_SEAL_PASSPHRASE'];
+  if (fromEnvironment) return fromEnvironment;
+  const silent = new Writable({ write: (_chunk, _encoding, done) => done() });
+  const reader = createInterface({ input: process.stdin, output: silent, terminal: true });
+  process.stderr.write('Passphrase: ');
+  const answer = await new Promise<string>((resolve) => reader.question('', resolve));
+  reader.close();
+  process.stderr.write('\n');
+  return answer;
+}
