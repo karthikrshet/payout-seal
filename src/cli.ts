@@ -160,3 +160,25 @@ Options
   --converted       accept another format with the same payouts
 
 The passphrase is asked for, or read from PAYOUT_SEAL_PASSPHRASE.`;
+
+const commands: Readonly<Record<string, (path: string) => void | Promise<void>>> = {
+  keygen, seal: sealCommand, approve: approveCommand, verify: verifyCommand,
+  release: releaseCommand, prove: proveCommand, log: logCommand,
+};
+
+try {
+  const [name = '', path = ''] = positionals;
+  const command = Object.hasOwn(commands, name) ? commands[name] : undefined;
+  if (!command || values.help) console.log(HELP);
+  else if (!path && name !== 'keygen') throw new SealError('INVALID_FILE', 'Name the file to work on');
+  else await command(path);
+  if (!command && name) process.exitCode = 2;
+} catch (error) {
+  if (error instanceof SealError) {
+    console.error(`${bad('Refused')}    ${error.message}`);
+    for (const detail of error.details) console.error(`           ${detail}`);
+  } else {
+    console.error(`${bad('Error')}      ${error instanceof Error ? error.message : String(error)}`);
+  }
+  process.exitCode = 1;
+}
