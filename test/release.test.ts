@@ -86,3 +86,13 @@ test('one payout can be proven without showing the others', () => {
   refuses('BAD_SIGNATURE', () => checkProof(proof, mine, ready().seal.root));
   refuses('BAD_SIGNATURE', () => checkProof({ ...proof, steps: proof.steps.slice(1) }, mine, seal.root));
 });
+
+test('an entry rewritten with a valid hash of its own still breaks the chain', () => {
+  const { logPath, out } = folder();
+  for (let i = 1; i <= 2; i++) release({ ...ready([{ ...rows[0]!, id: `W-${i}` }]), logPath, outPath: out(`${i}.csv`) });
+  const second = readFileSync(logPath, 'utf8').trim().split('\n')[1]!;
+  const forgery = folder();
+  appendLog(forgery.logPath, { event: 'released', sealId: 'x', root: 'x', content: 'x', note: 'forged' });
+  writeFileSync(logPath, `${readFileSync(forgery.logPath, 'utf8')}${second}\n`);
+  refuses('LOG_BROKEN', () => readLog(logPath), 'entry 2');
+});
