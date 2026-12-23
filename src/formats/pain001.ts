@@ -47,3 +47,24 @@ function value(node: unknown, path: string): string {
   if (typeof current === 'object' && current !== null) return String((current as Node)['#text'] ?? '');
   return typeof current === 'string' ? current : '';
 }
+
+const UNDERSTOOD = new Set([
+  'GrpHdr/MsgId', 'GrpHdr/CreDtTm', 'GrpHdr/NbOfTxs', 'GrpHdr/CtrlSum', 'GrpHdr/InitgPty/Nm',
+  'PmtInf/PmtInfId', 'PmtInf/PmtMtd', 'PmtInf/BtchBookg', 'PmtInf/NbOfTxs', 'PmtInf/CtrlSum',
+  'PmtInf/ReqdExctnDt', 'PmtInf/ReqdExctnDt/Dt', 'PmtInf/PmtTpInf/SvcLvl/Cd', 'PmtInf/ChrgBr',
+  'PmtInf/Dbtr/Nm', 'PmtInf/DbtrAcct/Id/IBAN', 'PmtInf/DbtrAcct/Id/Othr/Id', 'PmtInf/DbtrAcct/Ccy',
+  'PmtInf/DbtrAgt/FinInstnId/BICFI', 'PmtInf/DbtrAgt/FinInstnId/BIC',
+  ...[
+    'PmtId/InstrId', 'PmtId/EndToEndId', 'Amt/InstdAmt', 'Cdtr/Nm', 'CdtrAcct/Id/IBAN', 'CdtrAcct/Id/Othr/Id',
+    'CdtrAgt/FinInstnId/BICFI', 'CdtrAgt/FinInstnId/BIC', 'CdtrAgt/FinInstnId/ClrSysMmbId/MmbId', 'RmtInf/Ustrd',
+  ].map((path) => `PmtInf/CdtTrfTxInf/${path}`),
+]);
+
+function findUnread(node: unknown, path = ''): string[] {
+  if (typeof node !== 'object' || node === null) return UNDERSTOOD.has(path) ? [] : [`element ${path}`];
+  return Object.entries(node).flatMap(([name, child]) => {
+    if (name === '#text') return UNDERSTOOD.has(path) ? [] : [`element ${path}`];
+    if (name.startsWith('@')) return name === '@xmlns' || name === '@Ccy' ? [] : [`attribute ${path}/${name}`];
+    return [child].flat().flatMap((item) => findUnread(item, path ? `${path}/${name}` : name));
+  });
+}
