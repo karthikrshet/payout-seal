@@ -30,3 +30,12 @@ test('the strictest matching tier wins', () => {
   assert.equal(need([['EUR', 1n]], true), 2);
   refuses('NOT_ALLOWED', () => need([['EUR', 1n], ['USD', 1n]]), 'USD');
 });
+
+test('every policy change alters the fingerprint', () => {
+  const changes: Array<Partial<Policy>> = [
+    { people: [alice, bob] }, { people: [alice, bob, { ...carol, roles: ['maker'] }] },
+    { tiers: policy.tiers.slice(0, 1) }, { approvalsForChangedBankDetails: 1 }, { validHours: 1 }, { debtors: [] }, { debtors: ['X'] },
+  ];
+  const seen = new Set([policyFingerprint(policy), ...changes.map((change) => policyFingerprint({ ...policy, ...change }))]);
+  assert.equal(seen.size, changes.length + 1);
+});
