@@ -22,3 +22,7 @@ test('wrong NACHA totals and hashes are refused', () => {
   refuses('INVALID_FILE', () => parseFile(toNacha(list, { credit: 1n })), 'credit total');
   refuses('INVALID_FILE', () => parseFile(toNacha(list, { hash: 1n })), 'entry hash');
 });
+
+test('debits are refused', () => {
+  refuses('INVALID_FILE', () => parseFile(toNacha([{ ...list[0]!, code: '27' }])), 'not a payout');
+});
