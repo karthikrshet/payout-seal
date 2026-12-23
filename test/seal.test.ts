@@ -86,3 +86,9 @@ test('an outsider cannot approve', () => {
   refuses('NOT_ALLOWED', () => approve({ seal, bytes, policy, approver: { id: 'mallory', key: keys.mallory }, payeeBook: book }));
   refuses('INVALID_KEY', () => approve({ seal, bytes, policy, approver: { id: 'bob', key: keys.mallory }, payeeBook: book }));
 });
+
+test('approvals cannot be moved to another seal', () => {
+  const { seal: approved } = sealed();
+  const { bytes, seal } = sealed(rows, []);
+  refuses('BAD_SIGNATURE', () => verifyFile({ seal: { ...seal, approvals: approved.approvals }, bytes, policy, now: NOW }));
+});
