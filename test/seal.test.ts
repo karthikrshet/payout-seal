@@ -92,3 +92,9 @@ test('approvals cannot be moved to another seal', () => {
   const { bytes, seal } = sealed(rows, []);
   refuses('BAD_SIGNATURE', () => verifyFile({ seal: { ...seal, approvals: approved.approvals }, bytes, policy, now: NOW }));
 });
+
+test('a seal does not verify under another policy', () => {
+  const { bytes, seal } = sealed(rows, ['bob']);
+  const weaker = { ...policy, tiers: [{ currency: 'EUR', above: '0', approvals: 1 }] };
+  refuses('NOT_ALLOWED', () => verifyFile({ seal, bytes, policy: weaker, now: NOW }), 'different policy');
+});
