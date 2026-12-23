@@ -36,3 +36,8 @@ test('data after the end of a NACHA file is refused', () => {
   refuses('INVALID_FILE', () => parseFile(Buffer.from([...lines, lines[2]].join('\n'))), 'after its end');
   refuses('INVALID_FILE', () => parseFile(Buffer.from(lines.slice(0, 3).join('\n'))), 'no control record');
 });
+
+test('batch types with another layout are refused', () => {
+  const international = Buffer.from(toNacha(list).toString().replace('7890PPD', '7890IAT'));
+  refuses('INVALID_FILE', () => parseFile(international), 'PPD and CCD');
+});
