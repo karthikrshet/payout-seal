@@ -100,3 +100,11 @@ This passes only if both files contain the same payouts. Anything in the bank fi
 | Wrong IBAN or routing check digits, wrong control totals | `INVALID_FILE` |
 
 Each row has at least one test in [test/](test).
+
+## Warnings approvers have to sign
+
+- A known payee has new bank details. This is how most invoice fraud works, and it can require an extra approval.
+- A payee has never been paid before.
+- Two payees share one account.
+- The same account gets the same amount twice.
+- The file has a column or element the tool does not understand.
