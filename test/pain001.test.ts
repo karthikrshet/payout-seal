@@ -22,3 +22,9 @@ test('DOCTYPE and external entities are refused', () => {
   const doctype = '?>\n<!DOCTYPE x [<!ENTITY a SYSTEM "file:///etc/passwd">]>';
   refuses('INVALID_FILE', () => parseFile(edit('?>', doctype)));
 });
+
+test('repeated elements are refused', () => {
+  refuses('INVALID_FILE', () => parseFile(edit('</InstdAmt>', '</InstdAmt><InstdAmt Ccy="EUR">1.00</InstdAmt>')));
+  refuses('INVALID_FILE', () => parseFile(edit('</IBAN></Id>', '</IBAN><Othr><Id>999</Id></Othr></Id>')));
+  refuses('INVALID_FILE', () => parseFile(edit('</Nm></Cdtr>', '</Nm><Nm>Mallory</Nm></Cdtr>')));
+});
