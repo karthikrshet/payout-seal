@@ -17,3 +17,8 @@ test('a NACHA file is read', () => {
     ['CEDAR TOOLING', '55500011', '011401533', 84_050n],
   ]);
 });
+
+test('wrong NACHA totals and hashes are refused', () => {
+  refuses('INVALID_FILE', () => parseFile(toNacha(list, { credit: 1n })), 'credit total');
+  refuses('INVALID_FILE', () => parseFile(toNacha(list, { hash: 1n })), 'entry hash');
+});
