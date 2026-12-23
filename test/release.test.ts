@@ -45,3 +45,11 @@ test('a changed file is never written or logged', () => {
   assert.equal(existsSync(out('1.csv')), false);
   assert.deepEqual(readLog(logPath), []);
 });
+
+test('two releases cannot overlap', () => {
+  const { logPath, out } = folder();
+  withLock(logPath, () => {
+    refuses('ALREADY_RELEASED', () => release({ ...ready(), logPath, outPath: out('1.csv') }), 'running');
+  });
+  release({ ...ready(), logPath, outPath: out('1.csv') });
+});
