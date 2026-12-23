@@ -42,3 +42,11 @@ test('an IBAN with one wrong digit is refused', () => {
   refuses('INVALID_FILE', () => parse(`${HEADER}1,A,DE89370400440532013001,5,USD\n`), 'check digits');
   parse(`${HEADER}1,A,DE89 3704 0044 0532 0130 00,5,USD\n`);
 });
+
+test('empty files, duplicate ids and broken text are refused', () => {
+  refuses('INVALID_FILE', () => parse(''));
+  refuses('INVALID_FILE', () => parse(HEADER));
+  refuses('INVALID_FILE', () => parse(`${HEADER}1,A,1,5,USD\n1,B,2,5,USD\n`), 'twice');
+  refuses('INVALID_FILE', () => parseFile(Buffer.from([0x69, 0x64, 0xff, 0xfe])));
+  refuses('INVALID_FILE', () => parse(`${HEADER}1,A\0,1,5,USD\n`));
+});
