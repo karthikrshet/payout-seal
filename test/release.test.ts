@@ -53,3 +53,14 @@ test('two releases cannot overlap', () => {
   });
   release({ ...ready(), logPath, outPath: out('1.csv') });
 });
+
+test('edits to the log are detected', () => {
+  const { logPath, out } = folder();
+  for (let i = 1; i <= 3; i++) release({ ...ready([{ ...rows[0]!, id: `R-${i}` }]), logPath, outPath: out(`${i}.csv`) });
+  const [one, two, three] = readFileSync(logPath, 'utf8').trim().split('\n') as [string, string, string];
+  const broken = [[one.replace('bob', 'eve'), two, three], [one, three], [two, one, three], [one, 'x', three]];
+  for (const lines of broken) {
+    writeFileSync(logPath, `${lines.join('\n')}\n`);
+    refuses('LOG_BROKEN', () => readLog(logPath));
+  }
+});
