@@ -32,3 +32,10 @@ for (const [field, value, label] of [
     refuses('CONTENT_CHANGED', () => verifyFile({ seal, bytes, policy, now: NOW }), `P-1001: ${label} changed`);
   });
 }
+
+test('adding or removing a payout is refused and named', () => {
+  const { seal } = sealed();
+  const added = toCsv([...rows, { ...rows[0]!, id: 'P-9', account: '666' }]);
+  refuses('CONTENT_CHANGED', () => verifyFile({ seal, bytes: added, policy, now: NOW }), 'P-9: added');
+  refuses('CONTENT_CHANGED', () => verifyFile({ seal, bytes: toCsv(rows.slice(1)), policy, now: NOW }), 'P-1001: removed');
+});
