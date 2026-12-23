@@ -31,3 +31,28 @@ function compareWithBook(payout: Payout, book: PayeeBook): Warning | undefined {
     text: `${payout.payeeName} was paid on ${maskAccount(known.account)} before, now ${maskAccount(payout.account)}`,
   };
 }
+
+export function findWarnings(payouts: readonly Payout[], book: PayeeBook): Warning[] {
+  const warnings: Warning[] = [];
+  const owners = new Map<string, string>();
+  const paid = new Map<string, string>();
+  for (const payout of payouts) {
+    const { id, payeeName, account, bank, amountMinor, currency } = payout;
+    const changed = compareWithBook(payout, book);
+    if (changed) warnings.push(changed);
+
+    const owner = owners.get(`${bank}/${account}`);
+    if (owner !== undefined && keyOf(owner) !== keyOf(payeeName)) {
+      warnings.push({ kind: 'SHARED_ACCOUNT', payoutId: id, text: `${payeeName} and ${owner} use the same account` });
+    }
+    owners.set(`${bank}/${account}`, payeeName);
+
+    const same = `${bank}/${account}/${amountMinor}/${currency}`;
+    const earlier = paid.get(same);
+    if (earlier !== undefined) {
+      warnings.push({ kind: 'POSSIBLE_DUPLICATE', payoutId: id, text: `Same account and amount as ${earlier}` });
+    }
+    paid.set(same, id);
+  }
+  return warnings;
+}
