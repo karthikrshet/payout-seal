@@ -77,3 +77,7 @@ export function totals(payouts: readonly Payout[]): Map<string, bigint> {
   for (const { currency, amountMinor } of payouts) sums.set(currency, (sums.get(currency) ?? 0n) + amountMinor);
   return new Map([...sums].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
+
+export function maskAccount(account: string): string {
+  return `****${account.slice(-4)}`;
+}
