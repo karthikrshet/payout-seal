@@ -7,3 +7,7 @@ A hash of the whole file says that something changed. Finance teams need to know
 ## Why some valid XML is refused
 
 `12<!-- -->500.00` is `12500.00` to one parser and `12` to another. If this tool and the bank disagree, an attacker can use the gap. Payout files do not need comments, CDATA or custom entities, so refusing them costs nothing.
+
+## Why the log entry is written before the copy
+
+If the computer crashes between the two, the batch counts as released but was not uploaded. Someone has to look at it and make a new seal. In the other order, a crash could lead to paying twice, which is worse.
