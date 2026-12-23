@@ -10,3 +10,10 @@ test('amounts become exact minor units', () => {
   assert.equal(parseAmount('5', 'JPY'), 5n);
   assert.equal(parseAmount('1.234', 'KWD'), 1_234n);
 });
+
+test('amounts that can be read two ways are refused', () => {
+  for (const text of ['1,000', '1.000', '1e3', '-5', '+5', ' 5', '', '.5', '5.', '0', '0.00', '٣', '0x10']) {
+    refuses('INVALID_FILE', () => parseAmount(text, 'USD'));
+  }
+  refuses('INVALID_FILE', () => parseAmount('1.5', 'JPY'));
+});
