@@ -129,3 +129,10 @@ test('a file that debits an unlisted account cannot be sealed', () => {
   assert.deepEqual(seal('DE89370400440532013000').debtors, ['DE89370400440532013000']);
   refuses('NOT_ALLOWED', () => seal('GB29NWBK60161331926819'), 'GB29NWBK60161331926819');
 });
+
+test('a maker needs the matching key and role', () => {
+  const as = (id: string, key: typeof keys.bob) => () =>
+    createSeal({ bytes: toCsv(), fileName: 'p.csv', policy, maker: { id, key } });
+  refuses('INVALID_KEY', as('alice', keys.mallory));
+  refuses('NOT_ALLOWED', as('bob', keys.bob));
+});
