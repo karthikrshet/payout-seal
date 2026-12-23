@@ -80,3 +80,9 @@ test('one person cannot count twice', () => {
   const renamed = { ...seal, approvals: [seal.approvals[0]!, { ...seal.approvals[0]!, approver: 'carol' }] };
   refuses('BAD_SIGNATURE', () => verifyFile({ seal: renamed, bytes, policy, now: NOW }), 'carol');
 });
+
+test('an outsider cannot approve', () => {
+  const { bytes, seal } = sealed(rows, []);
+  refuses('NOT_ALLOWED', () => approve({ seal, bytes, policy, approver: { id: 'mallory', key: keys.mallory }, payeeBook: book }));
+  refuses('INVALID_KEY', () => approve({ seal, bytes, policy, approver: { id: 'bob', key: keys.mallory }, payeeBook: book }));
+});
