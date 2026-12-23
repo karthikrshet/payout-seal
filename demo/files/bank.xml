@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>2026-12-23-01</MsgId>
+      <CreDtTm>2026-12-23T10:00:00Z</CreDtTm>
+      <NbOfTxs>5</NbOfTxs>
+      <CtrlSum>50015.65</CtrlSum>
+      <InitgPty><Nm>Example Company</Nm></InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>BATCH-1</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <ReqdExctnDt><Dt>2026-12-24</Dt></ReqdExctnDt>
+      <Dbtr><Nm>Example Company</Nm></Dbtr>
+      <DbtrAcct><Id><IBAN>DE75512108001245126199</IBAN></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>SOLADEST600</BICFI></FinInstnId></DbtrAgt>
+      <CdtTrfTxInf>
+        <PmtId><EndToEndId>P-2001</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="EUR">21400.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>ABNANL2A</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Harbor Lane Shipping</Nm></Cdtr>
+        <CdtrAcct><Id><IBAN>NL91ABNA0417164300</IBAN></Id></CdtrAcct>
+        <RmtInf><Ustrd>INV-5512</Ustrd></RmtInf>
+      </CdtTrfTxInf>
+      <CdtTrfTxInf>
+        <PmtId><EndToEndId>P-2002</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="EUR">1284.90</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>COBADEFF</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Lumen Office Supplies</Nm></Cdtr>
+        <CdtrAcct><Id><IBAN>DE89370400440532013000</IBAN></Id></CdtrAcct>
+        <RmtInf><Ustrd>INV-5518</Ustrd></RmtInf>
+      </CdtTrfTxInf>
+      <CdtTrfTxInf>
+        <PmtId><EndToEndId>P-2003</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="EUR">6930.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>PSSTFRPP</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Cedar Tooling</Nm></Cdtr>
+        <CdtrAcct><Id><IBAN>FR1420041010050500013M02606</IBAN></Id></CdtrAcct>
+        <RmtInf><Ustrd>INV-5520</Ustrd></RmtInf>
+      </CdtTrfTxInf>
+      <CdtTrfTxInf>
+        <PmtId><EndToEndId>P-2004</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="EUR">18250.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>AIBKIE2D</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Fjord Data Centres</Nm></Cdtr>
+        <CdtrAcct><Id><IBAN>IE29AIBK93115212345678</IBAN></Id></CdtrAcct>
+        <RmtInf><Ustrd>INV-5523</Ustrd></RmtInf>
+      </CdtTrfTxInf>
+      <CdtTrfTxInf>
+        <PmtId><EndToEndId>P-2005</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="EUR">2150.75</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>WBKPPLPP</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Marta Kowalska</Nm></Cdtr>
+        <CdtrAcct><Id><IBAN>PL61109010140000071219812874</IBAN></Id></CdtrAcct>
+        <RmtInf><Ustrd>PAYROLL-12</Ustrd></RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>
