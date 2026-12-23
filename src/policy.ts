@@ -76,3 +76,12 @@ export function approvalsNeeded(policy: Policy, totals: ReadonlyMap<string, bigi
   }
   return needed;
 }
+
+export function policyFingerprint(policy: Policy): string {
+  return hashFields('policy', [
+    ...policy.people.flatMap(({ id, publicKey, roles }) => [id, publicKey, roles.join(',')]),
+    'tiers', ...policy.tiers.flatMap(({ currency, above, approvals }) => [currency, above, String(approvals)]),
+    'rules', String(policy.approvalsForChangedBankDetails), String(policy.validHours),
+    'debtors', policy.debtors ? 'listed' : 'any', ...(policy.debtors ?? []),
+  ]).toString('base64url');
+}
