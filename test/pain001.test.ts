@@ -11,3 +11,9 @@ test('a pain.001 file has the same payouts as the CSV', () => {
   assert.deepEqual(xml.payouts, parseFile(toCsv()).payouts);
   assert.deepEqual(xml.unread, []);
 });
+
+test('XML that parsers read differently is refused', () => {
+  for (const amount of ['12<!-- -->500.00', '<![CDATA[12500.00]]>', '&#49;2500.00', '1<?x?>2500.00']) {
+    refuses('INVALID_FILE', () => parseFile(edit('>12500.00<', `>${amount}<`)));
+  }
+});
