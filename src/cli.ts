@@ -141,3 +141,22 @@ function logCommand(path: string): void {
   line('Log', good(`${entries.length} entries, none changed`));
   line('Head', entries.at(-1)?.hash ?? 'empty');
 }
+
+const HELP = `payout-seal: detect any change to a payout file between approval and upload
+
+  payout-seal keygen --as <person>                    create an encrypted signing key
+  payout-seal seal <file> --as <person> --key <key>   seal a file as its maker
+  payout-seal approve <file> --as <person> --key <key>
+  payout-seal verify <file>                           check a file against its seal
+  payout-seal release <file> --out <folder>           verify, log and copy for upload
+  payout-seal prove <file> --id <payout>              prove one payout to its payee
+  payout-seal log <file>                              check the release log
+
+Options
+  --policy <file>   who may approve (default policy.json)
+  --book <file>     accounts payees were paid on before (default payees.json)
+  --log <file>      release log (default releases.log)
+  --seal <file>     seal file (default <file>.seal.json)
+  --converted       accept another format with the same payouts
+
+The passphrase is asked for, or read from PAYOUT_SEAL_PASSPHRASE.`;
