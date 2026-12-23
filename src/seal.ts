@@ -153,3 +153,24 @@ const LABELS: Readonly<Record<PayoutField, string>> = {
   id: 'id', payeeName: 'payee name', account: 'account', bank: 'bank code',
   amountMinor: 'amount', currency: 'currency', reference: 'reference',
 };
+
+function checkSeal(seal: Seal, policy: Policy): void {
+  checkPolicy(policy);
+  if (seal?.version !== 1 || !Array.isArray(seal.rows) || !Array.isArray(seal.approvals)) {
+    throw new SealError('INVALID_SEAL', 'This is not a payout-seal file');
+  }
+  if (seal.policy !== policyFingerprint(policy)) {
+    throw new SealError('NOT_ALLOWED', 'The seal was made under a different policy');
+  }
+  const maker = findPerson(policy, seal.maker, 'maker');
+  let root: string;
+  let signed: boolean;
+  try {
+    root = merkleRoot(seal.rows.map(rowBytes)).toString('base64url');
+    signed = isSigned(statement(seal), seal.makerSignature, maker.publicKey);
+  } catch {
+    throw new SealError('INVALID_SEAL', 'The seal file is damaged');
+  }
+  if (root !== seal.root) throw new SealError('BAD_SIGNATURE', 'The rows in the seal were edited');
+  if (!signed) throw new SealError('BAD_SIGNATURE', `The signature of ${seal.maker} does not match`);
+}
