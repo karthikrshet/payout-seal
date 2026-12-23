@@ -37,3 +37,8 @@ test('hidden characters and formulas are refused', () => {
     refuses('INVALID_FILE', () => parse(`${HEADER}1,${name},123,5,USD\n`));
   }
 });
+
+test('an IBAN with one wrong digit is refused', () => {
+  refuses('INVALID_FILE', () => parse(`${HEADER}1,A,DE89370400440532013001,5,USD\n`), 'check digits');
+  parse(`${HEADER}1,A,DE89 3704 0044 0532 0130 00,5,USD\n`);
+});
