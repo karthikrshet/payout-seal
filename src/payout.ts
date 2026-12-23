@@ -35,3 +35,12 @@ function code(value: string, label: string, required: boolean): string {
   if (!/^[A-Z0-9]{1,34}$/.test(text)) throw new SealError('INVALID_FILE', `${label} "${value}" is not valid`);
   return text;
 }
+
+/** A typo or a partly edited IBAN fails this check. */
+export function isValidIban(account: string): boolean {
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(account)) return false;
+  const digits = (account.slice(4) + account.slice(0, 4)).replace(/[A-Z]/g, (char) => String(char.charCodeAt(0) - 55));
+  let remainder = 0;
+  for (const digit of digits) remainder = (remainder * 10 + Number(digit)) % 97;
+  return remainder === 1;
+}
