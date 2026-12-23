@@ -1,0 +1,21 @@
+import { hashFields, sha256 } from './encoding.ts';
+
+/**
+ * RFC 6962 tree: leaves and inner nodes get different prefixes, so an inner
+ * node can never be passed off as a payout.
+ */
+const LEAF = Buffer.from([0]);
+const NODE = Buffer.from([1]);
+
+const hashLeaf = (data: Uint8Array): Buffer => sha256(Buffer.concat([LEAF, data]));
+const hashNode = (left: Uint8Array, right: Uint8Array): Buffer => sha256(Buffer.concat([NODE, left, right]));
+
+/** Largest power of two smaller than `size`. */
+const split = (size: number): number => 2 ** Math.floor(Math.log2(size - 1));
+
+export function merkleRoot(leaves: readonly Uint8Array[]): Buffer {
+  if (leaves.length === 0) return hashFields('empty', []);
+  if (leaves.length === 1) return hashLeaf(leaves[0]!);
+  const middle = split(leaves.length);
+  return hashNode(merkleRoot(leaves.slice(0, middle)), merkleRoot(leaves.slice(middle)));
+}
