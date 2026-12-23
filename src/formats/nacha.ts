@@ -32,3 +32,16 @@ function readEntry(line: string, addenda: readonly string[]): Payout {
     reference: addenda.map((record) => cut(record, 4, 83).trim()).join(' ') || cut(line, 40, 54).trim(),
   });
 }
+
+function checkControl(line: string, payouts: readonly Payout[], from: { count: number; hash: number; credit: number }, addenda: number): void {
+  const credits = payouts.reduce((sum, payout) => sum + payout.amountMinor, 0n);
+  const hash = payouts.reduce((sum, { bank }) => sum + BigInt(bank.slice(0, 8)), 0n) % 10_000_000_000n;
+  const count = digits(line.slice(from.count - 1, from.count + (from.count === 14 ? 7 : 5)), 'entry count');
+  if (count !== BigInt(payouts.length + addenda)) throw new SealError('INVALID_FILE', 'NACHA entry count does not match');
+  if (digits(cut(line, from.hash, from.hash + 9), 'entry hash') !== hash) {
+    throw new SealError('INVALID_FILE', 'NACHA entry hash does not match');
+  }
+  if (digits(cut(line, from.credit, from.credit + 11), 'credit total') !== credits) {
+    throw new SealError('INVALID_FILE', 'NACHA credit total does not match');
+  }
+}
