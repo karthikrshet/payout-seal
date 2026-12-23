@@ -105,3 +105,26 @@ function checkControls(node: Node, transfers: readonly Node[], where: string): v
   const actual = transfers.reduce((sum, transfer) => sum + scale(value(transfer, 'Amt/InstdAmt')), 0n);
   if (scale(stated) !== actual) throw new SealError('INVALID_FILE', `${where} control sum does not match the payouts`);
 }
+
+export function parsePain001(text: string): ParsedFile {
+  checkXml(text);
+  const root = parser.parse(text) as Node;
+  const document = children(root, 'Document')[0];
+  if (!/^urn:iso:std:iso:20022:tech:xsd:pain\.001\.001\.\d{2}$/.test(String(document?.['@xmlns'] ?? ''))) {
+    throw new SealError('INVALID_FILE', 'This XML is not a pain.001 file');
+  }
+  const [body, ...extra] = children(document, 'CstmrCdtTrfInitn');
+  if (!body || extra.length > 0) throw new SealError('INVALID_FILE', 'Expected exactly one CstmrCdtTrfInitn');
+  const batches = children(body, 'PmtInf');
+  const transfers = batches.flatMap((batch) => children(batch, 'CdtTrfTxInf'));
+  checkControls(children(body, 'GrpHdr')[0] ?? {}, transfers, 'The file header');
+  for (const batch of batches) checkControls(batch, children(batch, 'CdtTrfTxInf'), 'A payment batch');
+  const debtors = batches
+    .map((batch) => value(batch, 'DbtrAcct/Id/IBAN') || value(batch, 'DbtrAcct/Id/Othr/Id')).filter(Boolean);
+  return {
+    format: 'pain.001',
+    payouts: transfers.map(readTransfer),
+    debtors: [...new Set(debtors)],
+    unread: [...new Set(findUnread(body))],
+  };
+}
