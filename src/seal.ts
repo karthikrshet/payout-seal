@@ -80,3 +80,15 @@ function checkDebtors(debtors: readonly string[], policy: Policy): void {
 function checkKey(key: KeyObject, publicKey: string, id: string): void {
   if (exportPublicKey(key) !== publicKey) throw new SealError('INVALID_KEY', `This key does not belong to ${id}`);
 }
+
+const totalsOf = (payouts: readonly Payout[]): Record<string, string> =>
+  Object.fromEntries([...totals(payouts)].map(([currency, sum]) => [currency, sum.toString()]));
+
+function warningsOf(parsed: ParsedFile, book: PayeeBook): Warning[] {
+  return [
+    ...findWarnings(byId(parsed.payouts), book),
+    ...parsed.unread.map((item): Warning => ({
+      kind: 'UNREAD_DATA', payoutId: '', text: `The file has a ${item} that was not checked`,
+    })),
+  ];
+}
