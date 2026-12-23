@@ -41,3 +41,20 @@ export function toPain001(list: readonly Row[] = rows, extra: { header?: string;
 </Document>
 `);
 }
+
+export interface AchRow { trace: string; name: string; account: string; routing: string; cents: bigint; code?: string }
+
+export function toNacha(list: readonly AchRow[], change: { credit?: bigint; hash?: bigint } = {}): Buffer {
+  const pad = (value: string | bigint | number, size: number): string => String(value).padStart(size, '0');
+  const credit = change.credit ?? list.reduce((sum, { cents }) => sum + cents, 0n);
+  const hash = change.hash ?? list.reduce((sum, { routing }) => sum + BigInt(routing.slice(0, 8)), 0n) % 10_000_000_000n;
+  const lines = [
+    `101 021000021 12345678901${'2612231000A094101'}${'FIRST BANK'.padEnd(23)}${'ACME INC'.padEnd(23)}`.padEnd(94),
+    `5220${'ACME INC'.padEnd(16)}${''.padEnd(20)}1234567890PPD${'PAYOUT'.padEnd(10)}      261224   1${'02100002'}${pad(1, 7)}`,
+    ...list.map((row) => `6${row.code ?? '22'}${row.routing}${row.account.padEnd(17)}${pad(row.cents, 10)}${''.padEnd(15)}${row.name.padEnd(22)}  0${row.trace}`),
+    `8220${pad(list.length, 6)}${pad(hash, 10)}${pad(0, 12)}${pad(credit, 12)}1234567890${''.padEnd(25)}02100002${pad(1, 7)}`,
+    `9${pad(1, 6)}${pad(1, 6)}${pad(list.length, 8)}${pad(hash, 10)}${pad(0, 12)}${pad(credit, 12)}`.padEnd(94),
+  ];
+  while (lines.length % 10) lines.push('9'.repeat(94));
+  return Buffer.from(`${lines.join('\n')}\n`);
+}
