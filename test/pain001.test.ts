@@ -43,3 +43,7 @@ test('elements that are not understood are reported', () => {
   const { unread } = parseFile(toPain001(undefined, { transfer: '<UltmtCdtr><Nm>Someone else</Nm></UltmtCdtr>' }));
   assert.deepEqual(unread, ['element PmtInf/CdtTrfTxInf/UltmtCdtr/Nm']);
 });
+
+test('the account the money comes from is read', () => {
+  assert.deepEqual(parseFile(toPain001(undefined, { debtor: 'DE89370400440532013000' })).debtors, ['DE89370400440532013000']);
+});
