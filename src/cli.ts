@@ -95,3 +95,16 @@ async function sealCommand(path: string): Promise<void> {
 }
 
 const sealPath = (path: string): string => values.seal ?? `${path}.seal.json`;
+
+async function approveCommand(path: string): Promise<void> {
+  const bytes = readFileSync(path);
+  const policy = readJson<Policy>(values.policy);
+  const book = existsSync(values.book) ? readJson<PayeeBook>(values.book) : {};
+  const key = openKeyFile(readJson<KeyFile>(option('key')), await passphrase());
+  const seal = approve({
+    seal: readJson<Seal>(sealPath(path)), bytes, policy, approver: { id: option('as'), key }, payeeBook: book,
+  });
+  writeJson(sealPath(path), seal);
+  printBatch(path, bytes, seal, policy);
+  line('Approved', good(`by ${option('as')}`));
+}
