@@ -11,3 +11,11 @@ test('every leaf of every size can be proven', () => {
     list.forEach((leaf, i) => assert.deepEqual(rootFromProof(leaf, merkleProof(list, i)), root));
   }
 });
+
+test('the root matches a hand-computed RFC 6962 tree', async () => {
+  const { createHash } = await import('node:crypto');
+  const h = (...parts: Array<Buffer | string>) => createHash('sha256').update(Buffer.concat(parts.map((p) => Buffer.from(p as string)))).digest();
+  const [a, b, c] = ['leaf 0', 'leaf 1', 'leaf 2'].map((text) => h(Buffer.from([0]), text)) as [Buffer, Buffer, Buffer];
+  const node = Buffer.from([1]);
+  assert.deepEqual(merkleRoot(leaves(3)), h(node, h(node, a, b), c));
+});
