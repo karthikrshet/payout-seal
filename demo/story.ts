@@ -28,3 +28,19 @@ writeFileSync(join(folder, 'policy.json'), JSON.stringify({
   version: 1, people, tiers: [{ currency: 'EUR', above: '0', approvals: 1 }, { currency: 'EUR', above: '10000', approvals: 2 }],
   approvalsForChangedBankDetails: 2, validHours: 24, debtors: ['DE75512108001245126199'],
 }, null, 2));
+
+const JSON_OUTPUT = process.argv.includes('--json');
+
+function step(title: string, command: string, expected: 'works' | 'refused'): void {
+  const { output, status } = run(command.split(' '));
+  if ((status === 0) !== (expected === 'works')) throw new Error(`Unexpected result for "${command}":\n${output}`);
+  steps.push({ title, command: `payout-seal ${command}`, output, refused: status !== 0 });
+  if (!JSON_OUTPUT) console.log(`\n${title}\n$ payout-seal ${command}\n${output}`);
+}
+
+function edit(name: string, from: string, to: string): void {
+  const path = join(folder, name);
+  const before = readFileSync(path, 'utf8');
+  if (!before.includes(from)) throw new Error(`${from} is not in ${name}`);
+  writeFileSync(path, before.replace(from, to));
+}
