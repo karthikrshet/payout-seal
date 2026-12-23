@@ -24,3 +24,10 @@ test('CSV that programs read differently is refused', () => {
     refuses('INVALID_FILE', () => parse(`${HEADER}${line}\n`));
   }
 });
+
+test('unknown columns are reported and repeated ones refused', () => {
+  const file = parse('id,payee,account,amount,currency,amount 2\n1,A,123,5,USD,900\n');
+  assert.deepEqual(file.unread, ['column "amount 2"']);
+  refuses('INVALID_FILE', () => parse('id,payee,account,iban,amount,currency\n1,A,1,2,5,USD\n'));
+  refuses('INVALID_FILE', () => parse('id,payee,amount,currency\n1,A,5,USD\n'));
+});
