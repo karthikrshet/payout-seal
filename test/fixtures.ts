@@ -78,3 +78,11 @@ export function team() {
   };
   return { keys, policy };
 }
+
+export function refuses(code: ErrorCode, action: () => unknown, detail?: string): void {
+  assert.throws(action, (error: { code?: string; details?: string[]; message?: string }) => {
+    assert.equal(error.code, code, error.message);
+    if (detail) assert.ok(`${error.message} ${error.details?.join(' ')}`.includes(detail), `${error.message} ${error.details}`);
+    return true;
+  });
+}
