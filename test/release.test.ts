@@ -64,3 +64,13 @@ test('edits to the log are detected', () => {
     refuses('LOG_BROKEN', () => readLog(logPath));
   }
 });
+
+test('a shortened log is detected with a recorded head', () => {
+  const { logPath, out } = folder();
+  release({ ...ready(), logPath, outPath: out('1.csv') });
+  const head = readLog(logPath).at(-1)!.hash;
+  checkHead(readLog(logPath), head);
+  writeFileSync(logPath, '');
+  refuses('LOG_BROKEN', () => checkHead(readLog(logPath), head));
+  appendFileSync(logPath, '');
+});
