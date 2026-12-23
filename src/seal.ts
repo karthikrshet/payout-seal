@@ -37,3 +37,15 @@ export interface Seal {
   readonly makerSignature: string;
   readonly approvals: readonly Approval[];
 }
+
+function sealRow(payout: Payout, salt: string): SealedRow {
+  const fields = Object.fromEntries(PAYOUT_FIELDS.map((field) => [
+    field, hashFields('field', [salt, field, String(payout[field])]).toString('base64url'),
+  ])) as Record<PayoutField, string>;
+  return { id: payout.id, salt, fields };
+}
+
+/** Bytes of one row that go into the Merkle tree. */
+export function rowBytes(row: SealedRow): Buffer {
+  return encodeFields([row.id, row.salt, ...PAYOUT_FIELDS.map((field) => row.fields[field])]);
+}
