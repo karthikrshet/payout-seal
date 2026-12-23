@@ -92,3 +92,36 @@ function warningsOf(parsed: ParsedFile, book: PayeeBook): Warning[] {
     })),
   ];
 }
+
+export interface CreateSealInput {
+  bytes: Uint8Array;
+  fileName: string;
+  policy: Policy;
+  maker: { id: string; key: KeyObject };
+  payeeBook?: PayeeBook;
+  now?: number;
+}
+
+export function createSeal({ bytes, fileName, policy, maker, payeeBook = {}, now = Date.now() }: CreateSealInput): Seal {
+  checkPolicy(policy);
+  checkKey(maker.key, findPerson(policy, maker.id, 'maker').publicKey, maker.id);
+  const parsed = parseFile(bytes);
+  checkDebtors(parsed.debtors, policy);
+  const payouts = byId(parsed.payouts);
+  const rows = payouts.map((payout) => sealRow(payout, randomBytes(16).toString('base64url')));
+  const unsigned: Unsigned = {
+    version: 1,
+    sealId: randomUUID(),
+    createdAt: now,
+    maker: maker.id,
+    file: { name: fileName, format: parsed.format, sha256: sha256(bytes).toString('base64url') },
+    totals: totalsOf(payouts),
+    root: merkleRoot(rows.map(rowBytes)).toString('base64url'),
+    rows,
+    debtors: parsed.debtors,
+    warnings: warningsOf(parsed, payeeBook),
+    policy: policyFingerprint(policy),
+  };
+  needed(unsigned, policy);
+  return { ...unsigned, makerSignature: signBytes(statement(unsigned), maker.key), approvals: [] };
+}
