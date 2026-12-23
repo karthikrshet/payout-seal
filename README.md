@@ -83,3 +83,20 @@ This passes only if both files contain the same payouts. Anything in the bank fi
 ```
 
 `keygen` prints each person's public key. A currency without a tier cannot be paid. The policy is part of every signature, so a seal does not verify under a weaker policy.
+
+## What it refuses
+
+| Attack or mistake | Result |
+| --- | --- |
+| Any field of any payout changed, added or removed | `CONTENT_CHANGED`, with the payout id and field |
+| Amounts of two payouts swapped, total unchanged | `CONTENT_CHANGED` |
+| Too few approvals for the amount | `NEEDS_APPROVAL` |
+| Maker approves their own file, or one person counts twice | `NOT_ALLOWED`, `BAD_SIGNATURE` |
+| Maker hides a warning or states a lower total | `NOT_COVERED`, `INVALID_SEAL` |
+| Same batch released twice, even in another format or under a new seal | `ALREADY_RELEASED` |
+| Seal older than the policy allows | `EXPIRED` |
+| Release log edited | `LOG_BROKEN` |
+| XML comments, entities or repeated elements that programs read differently | `INVALID_FILE` |
+| Wrong IBAN or routing check digits, wrong control totals | `INVALID_FILE` |
+
+Each row has at least one test in [test/](test).
