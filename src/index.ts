@@ -5,3 +5,7 @@ export { checkPolicy, type Policy, type Person, type Tier } from './policy.ts';
 export { release, type ReleaseInput } from './release.ts';
 export { readLog, checkHead, type LogEntry } from './log.ts';
 export { provePayout, checkProof, type PayoutProof } from './proof.ts';
+export { createKeyFile, openKeyFile, exportPublicKey, type KeyFile } from './keys.ts';
+export { parseFile, type ParsedFile, type FormatName } from './formats/index.ts';
+export { rememberPayees, type PayeeBook, type Warning } from './warnings.ts';
+export type { Payout } from './payout.ts';
