@@ -61,3 +61,25 @@ payout-seal release bank.xml --seal payouts.csv.seal.json --converted --out outb
 ```
 
 This passes only if both files contain the same payouts. Anything in the bank file that nobody approved, such as another debit account or an extra party, is refused.
+
+## The policy file
+
+```json
+{
+  "version": 1,
+  "people": [
+    { "id": "alice", "publicKey": "...", "roles": ["maker"] },
+    { "id": "bob", "publicKey": "...", "roles": ["approver"] },
+    { "id": "carol", "publicKey": "...", "roles": ["approver"] }
+  ],
+  "tiers": [
+    { "currency": "EUR", "above": "0", "approvals": 1 },
+    { "currency": "EUR", "above": "10000", "approvals": 2 }
+  ],
+  "approvalsForChangedBankDetails": 2,
+  "validHours": 24,
+  "debtors": ["DE75512108001245126199"]
+}
+```
+
+`keygen` prints each person's public key. A currency without a tier cannot be paid. The policy is part of every signature, so a seal does not verify under a weaker policy.
