@@ -13,3 +13,7 @@ Reads CSV, ISO 20022 `pain.001` and NACHA files.
 [![Demo: a payout file is sealed, approved, attacked and released](docs/images/demo.gif)](docs/demo.mp4)
 
 [Watch the full video](docs/demo.mp4). Every line of output comes from running `npm run demo`.
+
+## The problem
+
+Most companies approve payouts in one system and upload a file to the bank from another. In between, the file sits in a folder, an inbox or on an SFTP server. Anyone who can write there can replace an account number. The total stays the same, the approvals are real, and the bank pays the attacker.
