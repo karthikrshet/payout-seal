@@ -88,3 +88,20 @@ function readTransfer(transfer: Node): Payout {
     reference: value(transfer, 'RmtInf/Ustrd'),
   });
 }
+
+/** ISO 20022 sums plain numbers across currencies, so compare as decimals. */
+function checkControls(node: Node, transfers: readonly Node[], where: string): void {
+  const count = value(node, 'NbOfTxs');
+  if (count && count !== String(transfers.length)) {
+    throw new SealError('INVALID_FILE', `${where} says ${count} payouts, but there are ${transfers.length}`);
+  }
+  const stated = value(node, 'CtrlSum');
+  if (!stated) return;
+  const scale = (text: string): bigint => {
+    const match = /^(\d+)(?:\.(\d{1,5}))?$/.exec(text);
+    if (!match) throw new SealError('INVALID_FILE', `${where} has an invalid control sum`);
+    return BigInt(match[1]! + (match[2] ?? '').padEnd(5, '0'));
+  };
+  const actual = transfers.reduce((sum, transfer) => sum + scale(value(transfer, 'Amt/InstdAmt')), 0n);
+  if (scale(stated) !== actual) throw new SealError('INVALID_FILE', `${where} control sum does not match the payouts`);
+}
