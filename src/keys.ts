@@ -52,3 +52,11 @@ export function openKeyFile(file: KeyFile, passphrase: string): KeyObject {
     throw new SealError('INVALID_KEY', 'Wrong passphrase or damaged key file');
   }
 }
+
+export function signBytes(data: Uint8Array, key: KeyObject): string {
+  return sign(null, data, key).toString('base64url');
+}
+
+export function isSigned(data: Uint8Array, signature: string, publicKey: string): boolean {
+  return verify(null, data, importPublicKey(publicKey), Buffer.from(String(signature), 'base64url'));
+}
