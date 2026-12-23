@@ -108,3 +108,13 @@ async function approveCommand(path: string): Promise<void> {
   printBatch(path, bytes, seal, policy);
   line('Approved', good(`by ${option('as')}`));
 }
+
+function verifyCommand(path: string): void {
+  const { match, approvers, payouts } = verifyFile({
+    seal: readJson<Seal>(sealPath(path)), bytes: readFileSync(path), policy: readJson<Policy>(values.policy),
+    allowConverted: values.converted,
+  });
+  line('Match', match === 'exact' ? 'exactly the approved file' : 'converted file with the same payouts');
+  line('Approved', `by ${approvers.join(', ')}`);
+  line('Result', good(`safe to release, ${payouts.length} payouts`));
+}
