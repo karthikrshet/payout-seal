@@ -11,3 +11,10 @@ test('new payees are flagged once and then remembered', () => {
   assert.equal(kinds(payouts).length, 3);
   assert.deepEqual(kinds(payouts, rememberPayees({}, payouts)), []);
 });
+
+test('changed bank details are flagged with masked accounts', () => {
+  const book = rememberPayees({}, payouts);
+  const [changed] = findWarnings([{ ...payouts[0]!, account: 'GB29NWBK60161331926819' }], book);
+  assert.equal(changed?.kind, 'BANK_DETAILS_CHANGED');
+  assert.equal(changed?.text, 'Northwind Traders was paid on ****3000 before, now ****6819');
+});
