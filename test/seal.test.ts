@@ -66,3 +66,8 @@ test('two approvals are needed above the limit, one below it', () => {
   const small = sealed(rows.slice(1), ['bob']);
   assert.deepEqual(verifyFile({ ...small, policy, now: NOW }).approvers, ['bob']);
 });
+
+test('a maker cannot approve their own file', () => {
+  const { bytes, seal } = sealed(rows, []);
+  refuses('NOT_ALLOWED', () => approve({ seal, bytes, policy, approver: { id: 'alice', key: keys.alice }, payeeBook: book }));
+});
