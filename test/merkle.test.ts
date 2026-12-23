@@ -19,3 +19,9 @@ test('the root matches a hand-computed RFC 6962 tree', async () => {
   const node = Buffer.from([1]);
   assert.deepEqual(merkleRoot(leaves(3)), h(node, h(node, a, b), c));
 });
+
+test('an inner node cannot be used as a leaf', () => {
+  const [a, b] = leaves(2);
+  const inner = Buffer.concat([merkleRoot([a!]), merkleRoot([b!])]);
+  assert.notDeepEqual(merkleRoot([inner]), merkleRoot([a!, b!]));
+});
