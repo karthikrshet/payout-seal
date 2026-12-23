@@ -104,3 +104,13 @@ test('an old seal expires', () => {
   verifyFile({ seal, bytes, policy, now: NOW + 24 * 3_600_000 });
   refuses('EXPIRED', () => verifyFile({ seal, bytes, policy, now: NOW + 24 * 3_600_000 + 1 }));
 });
+
+test('any edit to the seal file is refused', () => {
+  const { bytes, seal } = sealed();
+  const edits: Array<Partial<Seal>> = [
+    { createdAt: NOW + 1 }, { sealId: 'x' }, { totals: { EUR: '1' } }, { root: 'AAAA' }, { rows: seal.rows.slice(1) },
+    { debtors: ['X'] }, { file: { ...seal.file, name: 'other.csv' } }, { rows: [null as never] },
+    { warnings: [{ kind: 'NEW_PAYEE', payoutId: 'P-1001', text: 'x' }] }, { makerSignature: '' }, { version: 2 as never },
+  ];
+  for (const change of edits) assert.throws(() => verifyFile({ seal: { ...seal, ...change }, bytes, policy, now: NOW }), { name: 'SealError' });
+});
