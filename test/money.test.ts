@@ -17,3 +17,9 @@ test('amounts that can be read two ways are refused', () => {
   }
   refuses('INVALID_FILE', () => parseAmount('1.5', 'JPY'));
 });
+
+test('amounts are grouped for reading', () => {
+  assert.equal(formatAmount(123_456_789n, 'USD'), 'USD 1,234,567.89');
+  assert.equal(formatAmount(7n, 'USD'), 'USD 0.07');
+  assert.equal(formatAmount(1_500n, 'JPY'), 'JPY 1,500');
+});
