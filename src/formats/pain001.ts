@@ -35,3 +35,15 @@ function children(node: unknown, name: string): Node[] {
   if (value === undefined) return [];
   return (Array.isArray(value) ? value : [value]) as Node[];
 }
+
+/** Follow a path. More than one match means the file is ambiguous. */
+function value(node: unknown, path: string): string {
+  let current: unknown = node;
+  for (const name of path.split('/')) {
+    const found = children(current, name);
+    if (found.length > 1) throw new SealError('INVALID_FILE', `<${name}> appears more than once`);
+    current = found[0];
+  }
+  if (typeof current === 'object' && current !== null) return String((current as Node)['#text'] ?? '');
+  return typeof current === 'string' ? current : '';
+}
