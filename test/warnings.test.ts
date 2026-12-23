@@ -25,3 +25,8 @@ test('shared accounts and possible duplicates are flagged', () => {
   assert.ok(found.includes('POSSIBLE_DUPLICATE P-2'));
   assert.ok(found.includes('SHARED_ACCOUNT P-3'));
 });
+
+test('a payee named __proto__ is handled like any other', () => {
+  const list = [{ ...payouts[0]!, payeeName: '__proto__' }, { ...payouts[1]!, payeeName: 'constructor' }];
+  assert.deepEqual(findWarnings(list, {}).map(({ kind }) => kind), ['NEW_PAYEE', 'NEW_PAYEE']);
+});
