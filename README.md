@@ -25,3 +25,14 @@ Most companies approve payouts in one system and upload a file to the bank from 
 1. **Seal.** The maker's tool reads the file, hashes every field of every payout and signs the result.
 2. **Approve.** Each approver sees the total, the largest payout and all warnings, taken from the file itself, and signs with their own key.
 3. **Release.** Just before the upload, the file is compared with the seal. It has to match, with enough approvals, in time, and only once.
+
+## Quick start
+
+```bash
+git clone https://github.com/karthikrshet/payout-seal.git
+cd payout-seal
+npm install
+npm run demo
+```
+
+The demo creates three people, a policy and a payout file in a temporary folder, then plays through an attack.
