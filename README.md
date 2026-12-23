@@ -108,3 +108,16 @@ Each row has at least one test in [test/](test).
 - Two payees share one account.
 - The same account gets the same amount twice.
 - The file has a column or element the tool does not understand.
+
+## Use it as a library
+
+```ts
+import { approve, createSeal, verifyFile } from 'payout-seal';
+
+let seal = createSeal({ bytes, fileName: 'payouts.csv', policy, maker: { id: 'alice', key } });
+seal = approve({ seal, bytes, policy, approver: { id: 'bob', key: bobsKey } });
+
+const { match, payouts } = verifyFile({ seal, bytes, policy });
+```
+
+`provePayout` creates a proof for one payee that shows nothing about the others.
