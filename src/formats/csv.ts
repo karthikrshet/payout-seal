@@ -70,3 +70,27 @@ function mapColumns(header: readonly string[]): { index: Map<Column, number>; un
   }
   return { index, unread };
 }
+
+export function parseCsv(text: string): ParsedFile {
+  const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
+  const [header, ...rows] = splitCsv(text, firstLine.includes(';') ? ';' : ',');
+  if (!header) throw new SealError('INVALID_FILE', 'The file is empty');
+  const { index, unread } = mapColumns(header);
+  const payouts = rows.map((row, number) => {
+    if (row.length !== header.length) {
+      throw new SealError('INVALID_FILE', `CSV line ${number + 2} has ${row.length} values, expected ${header.length}`);
+    }
+    const get = (column: Column): string => row[index.get(column) ?? -1] ?? '';
+    const currency = get('currency').trim();
+    return makePayout({
+      id: get('id'),
+      payeeName: get('payeeName'),
+      account: get('account'),
+      bank: get('bank'),
+      amountMinor: parseAmount(get('amount').trim(), currency),
+      currency,
+      reference: get('reference'),
+    });
+  });
+  return { format: 'csv', payouts, debtors: [], unread };
+}
