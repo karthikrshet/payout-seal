@@ -44,3 +44,22 @@ function edit(name: string, from: string, to: string): void {
   if (!before.includes(from)) throw new Error(`${from} is not in ${name}`);
   writeFileSync(path, before.replace(from, to));
 }
+
+step('Alice prepares the payouts and seals the file', 'seal payouts.csv --as alice --key alice.key.json', 'works');
+step('Bob sees the total and the warning, and approves', 'approve payouts.csv --as bob --key bob.key.json', 'works');
+step('One approval is not enough for this amount', 'verify payouts.csv', 'refused');
+step('Carol approves too', 'approve payouts.csv --as carol --key carol.key.json', 'works');
+
+edit('payouts.csv', 'NL91ABNA0417164300', 'GB82WEST12345698765432');
+step('Someone edits one account number before the upload', 'verify payouts.csv', 'refused');
+edit('payouts.csv', 'GB82WEST12345698765432', 'NL91ABNA0417164300');
+
+step('The bank wants XML. Same payouts, so the approval still counts', 'verify bank.xml --seal payouts.csv.seal.json --converted', 'works');
+step('Release it: checked, logged and copied for upload', 'release bank.xml --seal payouts.csv.seal.json --converted --out outbox', 'works');
+step('Sending the same batch again is refused', 'release payouts.csv --out outbox', 'refused');
+
+edit('releases.log', 'bob', 'eve');
+step('Editing the release log is noticed', 'log releases.log', 'refused');
+
+if (JSON_OUTPUT) console.log(JSON.stringify(steps));
+else console.log(`\nAll files are in ${folder}`);
