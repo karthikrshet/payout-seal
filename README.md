@@ -9,3 +9,7 @@ Seal a payout file when it is approved. If one account number, amount or name ch
 ![Node 22.18+](https://img.shields.io/badge/node-22.18%2B-339933.svg)
 
 Reads CSV, ISO 20022 `pain.001` and NACHA files.
+
+[![Demo: a payout file is sealed, approved, attacked and released](docs/images/demo.gif)](docs/demo.mp4)
+
+[Watch the full video](docs/demo.mp4). Every line of output comes from running `npm run demo`.
