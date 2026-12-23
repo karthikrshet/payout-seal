@@ -19,3 +19,15 @@ export interface Warning {
   readonly payoutId: string;
   readonly text: string;
 }
+
+function compareWithBook(payout: Payout, book: PayeeBook): Warning | undefined {
+  const key = keyOf(payout.payeeName);
+  const known = Object.hasOwn(book, key) ? book[key] : undefined;
+  if (!known) return { kind: 'NEW_PAYEE', payoutId: payout.id, text: `${payout.payeeName} has not been paid before` };
+  if (known.account === payout.account && known.bank === payout.bank) return undefined;
+  return {
+    kind: 'BANK_DETAILS_CHANGED',
+    payoutId: payout.id,
+    text: `${payout.payeeName} was paid on ${maskAccount(known.account)} before, now ${maskAccount(payout.account)}`,
+  };
+}
