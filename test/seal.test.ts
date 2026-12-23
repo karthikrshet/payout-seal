@@ -98,3 +98,9 @@ test('a seal does not verify under another policy', () => {
   const weaker = { ...policy, tiers: [{ currency: 'EUR', above: '0', approvals: 1 }] };
   refuses('NOT_ALLOWED', () => verifyFile({ seal, bytes, policy: weaker, now: NOW }), 'different policy');
 });
+
+test('an old seal expires', () => {
+  const { bytes, seal } = sealed();
+  verifyFile({ seal, bytes, policy, now: NOW + 24 * 3_600_000 });
+  refuses('EXPIRED', () => verifyFile({ seal, bytes, policy, now: NOW + 24 * 3_600_000 + 1 }));
+});
