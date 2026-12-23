@@ -58,3 +58,23 @@ export function toNacha(list: readonly AchRow[], change: { credit?: bigint; hash
   while (lines.length % 10) lines.push('9'.repeat(94));
   return Buffer.from(`${lines.join('\n')}\n`);
 }
+
+export function team() {
+  const person = () => generateKeyPairSync('ed25519').privateKey;
+  const keys = { alice: person(), bob: person(), carol: person(), mallory: person() };
+  const policy: Policy = {
+    version: 1,
+    people: [
+      { id: 'alice', publicKey: exportPublicKey(keys.alice), roles: ['maker', 'approver'] },
+      { id: 'bob', publicKey: exportPublicKey(keys.bob), roles: ['approver'] },
+      { id: 'carol', publicKey: exportPublicKey(keys.carol), roles: ['approver'] },
+    ],
+    tiers: [
+      { currency: 'EUR', above: '0', approvals: 1 },
+      { currency: 'EUR', above: '10000.00', approvals: 2 },
+    ],
+    approvalsForChangedBankDetails: 2,
+    validHours: 24,
+  };
+  return { keys, policy };
+}
