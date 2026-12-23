@@ -28,3 +28,10 @@ function clean(value: string, label: string, required: boolean): string {
   if (/^[=@]/.test(text)) throw new SealError('INVALID_FILE', `${label} starts like a spreadsheet formula`);
   return text;
 }
+
+function code(value: string, label: string, required: boolean): string {
+  const text = value.replace(/[ -]/g, '').toUpperCase();
+  if (text === '' && !required) return '';
+  if (!/^[A-Z0-9]{1,34}$/.test(text)) throw new SealError('INVALID_FILE', `${label} "${value}" is not valid`);
+  return text;
+}
