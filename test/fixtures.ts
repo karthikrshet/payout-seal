@@ -12,3 +12,8 @@ export const rows: readonly Row[] = [
   { id: 'P-1002', name: 'Cedar Tooling', account: 'GB29NWBK60161331926819', bank: 'NWBKGB2L', amount: '840.50', currency: 'EUR', reference: 'INV-91' },
   { id: 'P-1003', name: 'Müller & Söhne', account: 'FR1420041010050500013M02606', bank: 'PSSTFRPPXXX', amount: '99.99', currency: 'EUR', reference: 'INV-92' },
 ];
+
+export function toCsv(list: readonly Row[] = rows): Buffer {
+  const lines = list.map((r) => [r.id, r.name, r.account, r.bank, r.amount, r.currency, r.reference].join(','));
+  return Buffer.from(`id,payee,iban,bic,amount,currency,reference\n${lines.join('\n')}\n`);
+}
