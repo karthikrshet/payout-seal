@@ -39,3 +39,9 @@ test('adding or removing a payout is refused and named', () => {
   refuses('CONTENT_CHANGED', () => verifyFile({ seal, bytes: added, policy, now: NOW }), 'P-9: added');
   refuses('CONTENT_CHANGED', () => verifyFile({ seal, bytes: toCsv(rows.slice(1)), policy, now: NOW }), 'P-1001: removed');
 });
+
+test('swapping two amounts is refused even though the total is the same', () => {
+  const { seal } = sealed();
+  const bytes = toCsv([{ ...rows[0]!, amount: '840.50' }, { ...rows[1]!, amount: '12500.00' }, rows[2]!]);
+  refuses('CONTENT_CHANGED', () => verifyFile({ seal, bytes, policy, now: NOW }), 'P-1002: amount changed');
+});
