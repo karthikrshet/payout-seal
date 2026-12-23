@@ -21,3 +21,14 @@ test('an approved file verifies', () => {
   assert.deepEqual(result.approvers, ['bob', 'carol']);
   assert.deepEqual(seal.warnings, []);
 });
+
+for (const [field, value, label] of [
+  ['amount', '125000.00', 'amount'], ['account', 'GB29NWBK60161331926819', 'account'], ['name', 'Mallory Ltd', 'payee name'],
+  ['bank', 'DEUTDEFFXXX', 'bank code'], ['reference', 'INV-00', 'reference'],
+] as const) {
+  test(`changing the ${label} after approval is refused and named`, () => {
+    const { seal } = sealed();
+    const bytes = toCsv([{ ...rows[0]!, [field]: value }, ...rows.slice(1)]);
+    refuses('CONTENT_CHANGED', () => verifyFile({ seal, bytes, policy, now: NOW }), `P-1001: ${label} changed`);
+  });
+}
