@@ -1,0 +1,30 @@
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+const samples = new URL('./files/', import.meta.url);
+const folder = mkdtempSync(join(tmpdir(), 'payout-seal-demo-'));
+const steps: Array<{ title: string; command: string; output: string; refused: boolean }> = [];
+
+function run(args: string[]): { output: string; status: number } {
+  const result = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', cli, ...args], {
+    cwd: folder, encoding: 'utf8',
+    env: { ...process.env, PAYOUT_SEAL_PASSPHRASE: 'demo passphrase only', FORCE_COLOR: '1', NO_COLOR: undefined },
+  });
+  return { output: (result.stdout + result.stderr).trimEnd(), status: result.status ?? 1 };
+}
+
+for (const name of ['payouts.csv', 'payees.json', 'bank.xml']) writeFileSync(join(folder, name), readFileSync(new URL(name, samples)));
+mkdirSync(join(folder, 'outbox'));
+const people = ['alice', 'bob', 'carol'].map((id) => {
+  run(['keygen', '--as', id]);
+  const { publicKey } = JSON.parse(readFileSync(join(folder, `${id}.key.json`), 'utf8')) as { publicKey: string };
+  return { id, publicKey, roles: [id === 'alice' ? 'maker' : 'approver'] };
+});
+writeFileSync(join(folder, 'policy.json'), JSON.stringify({
+  version: 1, people, tiers: [{ currency: 'EUR', above: '0', approvals: 1 }, { currency: 'EUR', above: '10000', approvals: 2 }],
+  approvalsForChangedBankDetails: 2, validHours: 24, debtors: ['DE75512108001245126199'],
+}, null, 2));
