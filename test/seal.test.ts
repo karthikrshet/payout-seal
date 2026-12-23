@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { approve, createSeal, verifyFile, type Seal } from '../src/index.ts';
+import { refuses, rows, team, toCsv, toPain001 } from './fixtures.ts';
+
+const NOW = 1_800_000_000_000;
+const book = Object.fromEntries(rows.map(({ name, account, bank }) => [name.toLowerCase(), { account, bank }]));
+const { keys, policy } = team();
+
+function sealed(list = rows, approvers: Array<'bob' | 'carol'> = ['bob', 'carol']): { bytes: Buffer; seal: Seal } {
+  const bytes = toCsv(list);
+  let seal = createSeal({ bytes, fileName: 'payouts.csv', policy, maker: { id: 'alice', key: keys.alice }, payeeBook: book, now: NOW });
+  for (const id of approvers) seal = approve({ seal, bytes, policy, approver: { id, key: keys[id] }, payeeBook: book, now: NOW });
+  return { bytes, seal: JSON.parse(JSON.stringify(seal)) as Seal };
+}
+
+test('an approved file verifies', () => {
+  const { bytes, seal } = sealed();
+  const result = verifyFile({ seal, bytes, policy, now: NOW });
+  assert.equal(result.match, 'exact');
+  assert.deepEqual(result.approvers, ['bob', 'carol']);
+  assert.deepEqual(seal.warnings, []);
+});
