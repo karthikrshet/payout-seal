@@ -130,3 +130,26 @@ export function needed(seal: Unsigned, policy: Policy): number {
   const sums = new Map(Object.entries(seal.totals).map(([currency, sum]) => [currency, BigInt(sum)]));
   return approvalsNeeded(policy, sums, seal.warnings.some(({ kind }) => kind === 'BANK_DETAILS_CHANGED'));
 }
+
+export function describeChanges(seal: Seal, payouts: readonly Payout[]): string[] {
+  const now = new Map(payouts.map((payout) => [payout.id, payout]));
+  const changes: string[] = [];
+  for (const row of seal.rows) {
+    const payout = now.get(row.id);
+    now.delete(row.id);
+    if (!payout) {
+      changes.push(`${row.id}: removed`);
+      continue;
+    }
+    const current = sealRow(payout, row.salt);
+    const fields = PAYOUT_FIELDS.filter((field) => current.fields[field] !== row.fields[field]);
+    if (fields.length > 0) changes.push(`${row.id}: ${fields.map((field) => LABELS[field]).join(', ')} changed`);
+  }
+  for (const id of now.keys()) changes.push(`${id}: added`);
+  return changes;
+}
+
+const LABELS: Readonly<Record<PayoutField, string>> = {
+  id: 'id', payeeName: 'payee name', account: 'account', bank: 'bank code',
+  amountMinor: 'amount', currency: 'currency', reference: 'reference',
+};
