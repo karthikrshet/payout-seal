@@ -1,0 +1,25 @@
+{
+  "name": "payout-seal",
+  "version": "0.1.0",
+  "description": "Tamper-evident seal for bank payout files. Detects any change between approval and upload.",
+  "license": "MIT",
+  "author": "Karthik Rajesh Shet (https://karthikshet.com)",
+  "repository": { "type": "git", "url": "git+https://github.com/karthikrshet/payout-seal.git" },
+  "homepage": "https://github.com/karthikrshet/payout-seal#readme",
+  "bugs": "https://github.com/karthikrshet/payout-seal/issues",
+  "keywords": ["payments", "payouts", "fintech", "security", "iso20022", "pain001", "nacha", "treasury", "fraud-prevention", "ed25519", "merkle-tree", "maker-checker"],
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "bin": { "payout-seal": "dist/cli.js" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "demo": "node demo/story.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": { "fast-xml-parser": "^5.12.1" },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^7.1.2" }
+}
