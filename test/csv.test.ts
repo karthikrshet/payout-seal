@@ -31,3 +31,9 @@ test('unknown columns are reported and repeated ones refused', () => {
   refuses('INVALID_FILE', () => parse('id,payee,account,iban,amount,currency\n1,A,1,2,5,USD\n'));
   refuses('INVALID_FILE', () => parse('id,payee,amount,currency\n1,A,5,USD\n'));
 });
+
+test('hidden characters and formulas are refused', () => {
+  for (const name of ['A\u202Eb', 'A\u200Bb', 'A\u0007b', '=HYPERLINK(1)', '@SUM(1)']) {
+    refuses('INVALID_FILE', () => parse(`${HEADER}1,${name},123,5,USD\n`));
+  }
+});
