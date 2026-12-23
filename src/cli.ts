@@ -57,3 +57,20 @@ async function passphrase(): Promise<string> {
   process.stderr.write('\n');
   return answer;
 }
+
+const line = (label: string, text: string): void => console.log(`${label.padEnd(10)} ${text}`);
+const good = (text: string): string => styleText('green', text);
+const bad = (text: string): string => styleText('red', text);
+
+/** Show the batch from the file itself, so people see what they sign. */
+function printBatch(name: string, bytes: Uint8Array, seal: Seal, policy: Policy): void {
+  const { payouts, format } = parseFile(bytes);
+  line('File', `${name} (${format}, ${payouts.length} payouts)`);
+  for (const [currency, total] of Object.entries(seal.totals)) line('Total', formatAmount(BigInt(total), currency));
+  const [largest] = [...payouts].sort((a, b) => (a.amountMinor < b.amountMinor ? 1 : -1));
+  if (largest) {
+    line('Largest', `${formatAmount(largest.amountMinor, largest.currency)} to ${largest.payeeName} ${maskAccount(largest.account)}`);
+  }
+  for (const { payoutId, text } of seal.warnings) line('Warning', styleText('yellow', payoutId ? `${payoutId}: ${text}` : text));
+  line('Approvals', `${seal.approvals.length} of ${needed(seal, policy)}`);
+}
