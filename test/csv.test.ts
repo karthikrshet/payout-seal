@@ -18,3 +18,9 @@ test('quotes, semicolons and Windows line endings are read', () => {
   const file = parse('id;Payee Name;account;amount;currency\r\n1;"Smith; ""Joe"" Ltd";123;5.00;USD\r\n');
   assert.equal(file.payouts[0]?.payeeName, 'Smith; "Joe" Ltd');
 });
+
+test('CSV that programs read differently is refused', () => {
+  for (const line of ['1,"A,123,5,USD', '1,A"B,123,5,USD', '1,"A"B,123,5,USD', '1,A,123,5', '1,A,123,5,USD,extra']) {
+    refuses('INVALID_FILE', () => parse(`${HEADER}${line}\n`));
+  }
+});
