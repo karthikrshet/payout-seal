@@ -28,3 +28,12 @@ test('a second release of the same file is refused', () => {
   refuses('ALREADY_RELEASED', () => release({ ...input, outPath: out('2.csv') }));
   assert.equal(existsSync(out('2.csv')), false);
 });
+
+test('the same payouts under a new seal or format are refused', () => {
+  const { logPath, out } = folder();
+  release({ ...ready(), logPath, outPath: out('1.csv') });
+  refuses('ALREADY_RELEASED', () => release({ ...ready(), logPath, outPath: out('2.csv') }));
+  refuses('ALREADY_RELEASED', () => release({ ...ready([...rows].reverse()), logPath, outPath: out('3.csv') }));
+  refuses('ALREADY_RELEASED', () =>
+    release({ ...ready(), bytes: toPain001(), allowConverted: true, logPath, outPath: out('4.xml') }));
+});
