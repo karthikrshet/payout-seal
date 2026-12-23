@@ -13,3 +13,9 @@ test('the command line works from key creation to release', { timeout: 120_000 }
   assert.equal(steps.filter(({ refused }) => refused).length, 4);
   assert.match(steps[4]!.output, /P-2001: account changed/);
 });
+
+test('help is shown and unknown commands fail', () => {
+  assert.match(node(path('../src/cli.ts'), '--help').stdout, /payout-seal seal <file>/);
+  assert.equal(node(path('../src/cli.ts'), 'constructor', 'x').status, 2);
+  assert.equal(node(path('../src/cli.ts'), 'verify').status, 1);
+});
