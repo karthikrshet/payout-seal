@@ -74,3 +74,11 @@ function printBatch(name: string, bytes: Uint8Array, seal: Seal, policy: Policy)
   for (const { payoutId, text } of seal.warnings) line('Warning', styleText('yellow', payoutId ? `${payoutId}: ${text}` : text));
   line('Approvals', `${seal.approvals.length} of ${needed(seal, policy)}`);
 }
+
+async function keygen(): Promise<void> {
+  const path = positionals[1] ?? `${option('as')}.key.json`;
+  const file = createKeyFile(await passphrase());
+  writeJson(path, file, 'wx');
+  line('Key', `${path} (encrypted, keep it private)`);
+  line('Public', file.publicKey);
+}
