@@ -51,3 +51,21 @@ export function rowBytes(row: SealedRow): Buffer {
 }
 
 const byId = <T extends { id: string }>(items: readonly T[]): T[] => [...items].sort((a, b) => (a.id < b.id ? -1 : 1));
+
+type Unsigned = Omit<Seal, 'makerSignature' | 'approvals'>;
+
+function statement(seal: Unsigned): Buffer {
+  const totalEntries = Object.entries(seal.totals);
+  return encodeFields([
+    'payout-seal/statement/v1', seal.sealId, String(seal.createdAt), seal.maker,
+    seal.file.name, seal.file.format, seal.file.sha256,
+    String(totalEntries.length), ...totalEntries.flat(),
+    seal.root, String(seal.rows.length),
+    String(seal.debtors.length), ...seal.debtors,
+    String(seal.warnings.length), ...seal.warnings.flatMap(({ kind, payoutId, text }) => [kind, payoutId, text]),
+    seal.policy,
+  ]);
+}
+
+const approvalBytes = (seal: Unsigned, approver: string, approvedAt: number): Buffer =>
+  encodeFields(['payout-seal/approval/v1', statement(seal), approver, String(approvedAt)]);
