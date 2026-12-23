@@ -64,3 +64,19 @@ export function withLock<T>(path: string, action: () => T): T {
     rmSync(lock);
   }
 }
+
+export function appendLog(path: string, event: Pick<LogEntry, 'event' | 'sealId' | 'root' | 'content' | 'note'>, now = Date.now()): LogEntry {
+  const entries = readLog(path);
+  const body = {
+    number: entries.length + 1, at: new Date(now).toISOString(), ...event, previous: entries.at(-1)?.hash ?? START,
+  };
+  const entry: LogEntry = { ...body, hash: entryHash(body) };
+  const handle = openSync(path, 'a', 0o600);
+  try {
+    writeSync(handle, `${JSON.stringify(entry)}\n`);
+    fsyncSync(handle);
+  } finally {
+    closeSync(handle);
+  }
+  return entry;
+}
