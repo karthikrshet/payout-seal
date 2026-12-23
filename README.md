@@ -121,3 +121,13 @@ const { match, payouts } = verifyFile({ seal, bytes, policy });
 ```
 
 `provePayout` creates a proof for one payee that shows nothing about the others.
+
+## Limits
+
+- Version 0.1. It has not had an independent security audit.
+- It protects the file up to the moment you upload it. What happens in the bank portal is outside its reach.
+- If enough approvers work together, or their keys and passphrases are stolen, it cannot help.
+- A seal file is as confidential as the payout file. Someone who has it can test guesses for account numbers.
+- `pain.001` files with namespace prefixes and NACHA batches other than PPD and CCD are refused for now.
+
+Read the [threat model](docs/THREAT_MODEL.md) before you use it with real money.
