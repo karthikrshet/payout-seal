@@ -62,3 +62,18 @@ export function makePayout(raw: Omit<Payout, 'amountMinor'> & { amountMinor: big
     reference: clean(raw.reference, `${id}: reference`, false),
   });
 }
+
+export function checkBatch(payouts: readonly Payout[]): void {
+  if (payouts.length === 0) throw new SealError('INVALID_FILE', 'The file contains no payouts');
+  const seen = new Set<string>();
+  for (const { id } of payouts) {
+    if (seen.has(id)) throw new SealError('INVALID_FILE', `Payout id "${id}" appears twice`);
+    seen.add(id);
+  }
+}
+
+export function totals(payouts: readonly Payout[]): Map<string, bigint> {
+  const sums = new Map<string, bigint>();
+  for (const { currency, amountMinor } of payouts) sums.set(currency, (sums.get(currency) ?? 0n) + amountMinor);
+  return new Map([...sums].sort(([a], [b]) => (a < b ? -1 : 1)));
+}
