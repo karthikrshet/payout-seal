@@ -26,3 +26,11 @@ The payouts people approved are the payouts the bank receives, once.
 | Release twice | Lock, log entry before the copy, content hash | `src/release.ts` |
 | Rewrite history | Every log entry covers the one before | `src/log.ts` |
 | Steal a key file | scrypt and AES-256-GCM | `src/keys.ts` |
+
+## Not covered
+
+- **The bank portal.** Compare the total and count shown by the bank with the output of `verify`.
+- **Collusion.** Enough dishonest approvers can approve anything. The log records who approved each release.
+- **A shortened log.** Cutting the newest entries leaves a valid shorter log. Record the head printed by `release` somewhere else, then use `checkHead`.
+- **The computer that runs the tool.** Malware on the release machine can upload whatever it wants.
+- **Payee book quality.** Warnings are only as good as the accounts recorded in it.
