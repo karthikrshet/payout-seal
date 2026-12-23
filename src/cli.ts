@@ -82,3 +82,16 @@ async function keygen(): Promise<void> {
   line('Key', `${path} (encrypted, keep it private)`);
   line('Public', file.publicKey);
 }
+
+async function sealCommand(path: string): Promise<void> {
+  const bytes = readFileSync(path);
+  const policy = readJson<Policy>(values.policy);
+  const book = existsSync(values.book) ? readJson<PayeeBook>(values.book) : {};
+  const key = openKeyFile(readJson<KeyFile>(option('key')), await passphrase());
+  const seal = createSeal({ bytes, fileName: basename(path), policy, maker: { id: option('as'), key }, payeeBook: book });
+  writeJson(sealPath(path), seal, 'wx');
+  printBatch(path, bytes, seal, policy);
+  line('Sealed', good(sealPath(path)));
+}
+
+const sealPath = (path: string): string => values.seal ?? `${path}.seal.json`;
