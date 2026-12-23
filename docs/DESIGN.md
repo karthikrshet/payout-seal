@@ -15,3 +15,7 @@ If the computer crashes between the two, the batch counts as released but was no
 ## How two formats are compared
 
 Every parser returns the same seven fields: id, payee name, account, bank code, amount in minor units, currency and reference. The seal covers those fields, so the order of rows and the file format do not matter. The parser also lists everything it did not understand, and a converted file with such data is refused.
+
+## Proof for one payee
+
+Payouts are the leaves of a Merkle tree built like RFC 6962. A proof holds one row and the hashes next to its path, so a payee can check that they were in the batch. Random salts stop them from guessing the neighbours.
