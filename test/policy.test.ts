@@ -22,3 +22,11 @@ test('unsafe policies are refused', () => {
   ];
   for (const change of wrong) refuses('INVALID_POLICY', () => checkPolicy({ ...policy, ...change }));
 });
+
+test('the strictest matching tier wins', () => {
+  const need = (sums: Array<[string, bigint]>, changed = false) => approvalsNeeded(policy, new Map(sums), changed);
+  assert.equal(need([['EUR', 1_000_000n]]), 1);
+  assert.equal(need([['EUR', 1_000_001n]]), 2);
+  assert.equal(need([['EUR', 1n]], true), 2);
+  refuses('NOT_ALLOWED', () => need([['EUR', 1n], ['USD', 1n]]), 'USD');
+});
