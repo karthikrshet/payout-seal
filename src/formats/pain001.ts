@@ -19,3 +19,19 @@ function checkXml(text: string): void {
   if (/&(?!(?:amp|lt|gt|quot|apos);)/.test(text)) refuse('contains an unknown entity');
   if (XMLValidator.validate(text) !== true) refuse('is not well formed');
 }
+
+type Node = { [name: string]: unknown };
+
+const parser = new XMLParser({
+  ignoreAttributes: false,
+  attributeNamePrefix: '@',
+  parseTagValue: false,
+  parseAttributeValue: false,
+  trimValues: true,
+});
+
+function children(node: unknown, name: string): Node[] {
+  const value = (node as Node | undefined)?.[name];
+  if (value === undefined) return [];
+  return (Array.isArray(value) ? value : [value]) as Node[];
+}
