@@ -120,3 +120,12 @@ test('rows from another seal of the same file are refused', () => {
   const { seal: other } = sealed();
   refuses('BAD_SIGNATURE', () => verifyFile({ seal: { ...seal, rows: other.rows }, bytes, policy, now: NOW }), 'rows');
 });
+
+test('a file that debits an unlisted account cannot be sealed', () => {
+  const rules = { ...policy, debtors: ['DE89370400440532013000'] };
+  const seal = (debtor: string) => createSeal({
+    bytes: toPain001(rows, { debtor }), fileName: 'p.xml', policy: rules, maker: { id: 'alice', key: keys.alice },
+  });
+  assert.deepEqual(seal('DE89370400440532013000').debtors, ['DE89370400440532013000']);
+  refuses('NOT_ALLOWED', () => seal('GB29NWBK60161331926819'), 'GB29NWBK60161331926819');
+});
