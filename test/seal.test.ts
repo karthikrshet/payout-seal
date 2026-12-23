@@ -114,3 +114,9 @@ test('any edit to the seal file is refused', () => {
   ];
   for (const change of edits) assert.throws(() => verifyFile({ seal: { ...seal, ...change }, bytes, policy, now: NOW }), { name: 'SealError' });
 });
+
+test('rows from another seal of the same file are refused', () => {
+  const { bytes, seal } = sealed();
+  const { seal: other } = sealed();
+  refuses('BAD_SIGNATURE', () => verifyFile({ seal: { ...seal, rows: other.rows }, bytes, policy, now: NOW }), 'rows');
+});
