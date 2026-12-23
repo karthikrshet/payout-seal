@@ -19,3 +19,19 @@ export function merkleRoot(leaves: readonly Uint8Array[]): Buffer {
   const middle = split(leaves.length);
   return hashNode(merkleRoot(leaves.slice(0, middle)), merkleRoot(leaves.slice(middle)));
 }
+
+export interface ProofStep {
+  readonly side: 'left' | 'right';
+  readonly hash: string;
+}
+
+export function merkleProof(leaves: readonly Uint8Array[], index: number): ProofStep[] {
+  if (!Number.isInteger(index) || index < 0 || index >= leaves.length) throw new RangeError('No such leaf');
+  if (leaves.length === 1) return [];
+  const middle = split(leaves.length);
+  const left = leaves.slice(0, middle);
+  const right = leaves.slice(middle);
+  return index < middle
+    ? [...merkleProof(left, index), { side: 'right', hash: merkleRoot(right).toString('base64url') }]
+    : [...merkleProof(right, index - middle), { side: 'left', hash: merkleRoot(left).toString('base64url') }];
+}
