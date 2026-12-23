@@ -45,3 +45,45 @@ function checkControl(line: string, payouts: readonly Payout[], from: { count: n
     throw new SealError('INVALID_FILE', 'NACHA credit total does not match');
   }
 }
+
+export function parseNacha(text: string): ParsedFile {
+  const lines = text.replace(/\r?\n$/, '').split(/\r?\n/);
+  if (lines.some((line) => line.length !== 94)) throw new SealError('INVALID_FILE', 'NACHA lines must have 94 characters');
+  const all: Payout[] = [];
+  const debtors = new Set<string>();
+  let batch: Payout[] = [];
+  let addendaInBatch = 0;
+  let addendaTotal = 0;
+  let finished = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (finished) {
+      if (!/^9+$/.test(line)) throw new SealError('INVALID_FILE', 'NACHA file has data after its end');
+    } else if (line[0] === '5') {
+      if (!['PPD', 'CCD'].includes(cut(line, 51, 53))) throw new SealError('INVALID_FILE', 'Only PPD and CCD batches are supported');
+      batch = [];
+      addendaInBatch = 0;
+      debtors.add(cut(line, 41, 50).trim());
+    } else if (line[0] === '6') {
+      const addenda: string[] = [];
+      while (lines[i + 1]?.[0] === '7') addenda.push(lines[++i]!);
+      if ((addenda.length > 0) !== (line[78] === '1')) throw new SealError('INVALID_FILE', 'NACHA addenda do not match');
+      batch.push(readEntry(line, addenda));
+      addendaInBatch += addenda.length;
+    } else if (line[0] === '8') {
+      checkControl(line, batch, { count: 5, hash: 11, credit: 33 }, addendaInBatch);
+      all.push(...batch);
+      addendaTotal += addendaInBatch;
+      batch = [];
+    } else if (line[0] === '9') {
+      if (batch.length > 0) throw new SealError('INVALID_FILE', 'NACHA batch is not closed');
+      checkControl(line, all, { count: 14, hash: 22, credit: 44 }, addendaTotal);
+      finished = true;
+    } else if (line[0] !== '1' || i !== 0) {
+      throw new SealError('INVALID_FILE', `NACHA line ${i + 1} is not expected here`);
+    }
+  }
+  if (!finished) throw new SealError('INVALID_FILE', 'NACHA file has no control record');
+  return { format: 'nacha', payouts: all, debtors: [...debtors].filter(Boolean), unread: [] };
+}
