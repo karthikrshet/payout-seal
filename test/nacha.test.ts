@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { parseFile } from '../src/index.ts';
+import { refuses, toNacha, type AchRow } from './fixtures.ts';
+
+const list: AchRow[] = [
+  { trace: '021000020000001', name: 'NORTHWIND TRADERS', account: '123456789', routing: '021000021', cents: 1_250_000n },
+  { trace: '021000020000002', name: 'CEDAR TOOLING', account: '55500011', routing: '011401533', cents: 84_050n },
+];
+
+test('a NACHA file is read', () => {
+  const { format, payouts, debtors } = parseFile(toNacha(list));
+  assert.equal(format, 'nacha');
+  assert.deepEqual(debtors, ['1234567890']);
+  assert.deepEqual(payouts.map(({ payeeName, account, bank, amountMinor }) => [payeeName, account, bank, amountMinor]), [
+    ['NORTHWIND TRADERS', '123456789', '021000021', 1_250_000n],
+    ['CEDAR TOOLING', '55500011', '011401533', 84_050n],
+  ]);
+});
