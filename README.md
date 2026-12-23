@@ -51,3 +51,13 @@ payout-seal log releases.log
 ```
 
 Upload the copy in `outbox`, not the original. It holds exactly the bytes that were checked.
+
+### When the bank needs another format
+
+Approve the CSV your team can read, then check the bank file made from it:
+
+```bash
+payout-seal release bank.xml --seal payouts.csv.seal.json --converted --out outbox
+```
+
+This passes only if both files contain the same payouts. Anything in the bank file that nobody approved, such as another debit account or an extra party, is refused.
