@@ -40,3 +40,10 @@ export function readLog(path: string): LogEntry[] {
   });
   return entries;
 }
+
+/** Keep the head hash somewhere else, then nobody can shorten the log unseen. */
+export function checkHead(entries: readonly LogEntry[], head: string): void {
+  if (head !== START && !entries.some(({ hash }) => hash === head)) {
+    throw new SealError('LOG_BROKEN', 'The log no longer contains the entry you recorded');
+  }
+}
