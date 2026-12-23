@@ -38,3 +38,17 @@ export function createKeyFile(passphrase: string): KeyFile {
   const text = (bytes: Buffer): string => bytes.toString('base64url');
   return { version: 1, publicKey, salt: text(salt), iv: text(iv), tag: text(cipher.getAuthTag()), encrypted: text(encrypted) };
 }
+
+export function openKeyFile(file: KeyFile, passphrase: string): KeyObject {
+  try {
+    const bytes = (text: string): Buffer => Buffer.from(text, 'base64url');
+    const key = scryptSync(passphrase, bytes(file.salt), 32, SCRYPT);
+    const decipher = createDecipheriv('aes-256-gcm', key, bytes(file.iv), { authTagLength: 16 });
+    decipher.setAAD(Buffer.from(file.publicKey));
+    decipher.setAuthTag(bytes(file.tag));
+    const der = Buffer.concat([decipher.update(bytes(file.encrypted)), decipher.final()]);
+    return createPrivateKey({ key: der, format: 'der', type: 'pkcs8' });
+  } catch {
+    throw new SealError('INVALID_KEY', 'Wrong passphrase or damaged key file');
+  }
+}
