@@ -36,3 +36,12 @@ test('a total that is too low is caught when approving', () => {
   const low = resign(seal, { totals: { EUR: '100' } });
   refuses('INVALID_SEAL', () => approve({ seal: low, bytes: toCsv(), policy, approver: bob, payeeBook: known }), 'totals');
 });
+
+test('a missing warning is caught when approving', () => {
+  const book = { ...known, 'cedar tooling': { account: 'OLD123', bank: 'NWBKGB2L' } };
+  const seal = createSeal({ bytes: toCsv(), fileName: 'p.csv', policy, maker, payeeBook: book });
+  assert.equal(seal.warnings[0]?.kind, 'BANK_DETAILS_CHANGED');
+  const quiet = resign(seal, { warnings: [] });
+  refuses('NOT_COVERED', () => approve({ seal: quiet, bytes: toCsv(), policy, approver: bob, payeeBook: book }), 'Cedar Tooling');
+  approve({ seal, bytes: toCsv(), policy, approver: bob, payeeBook: book });
+});
