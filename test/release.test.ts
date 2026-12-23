@@ -74,3 +74,15 @@ test('a shortened log is detected with a recorded head', () => {
   refuses('LOG_BROKEN', () => checkHead(readLog(logPath), head));
   appendFileSync(logPath, '');
 });
+
+test('one payout can be proven without showing the others', () => {
+  const { seal, bytes } = ready();
+  const { payouts } = parseFile(bytes);
+  const proof = provePayout(seal, 'P-1002');
+  const mine = payouts.find(({ id }) => id === 'P-1002')!;
+  checkProof(proof, mine, seal.root);
+  assert.ok(!JSON.stringify(proof).includes('Northwind'));
+  refuses('CONTENT_CHANGED', () => checkProof(proof, { ...mine, amountMinor: 1n }, seal.root));
+  refuses('BAD_SIGNATURE', () => checkProof(proof, mine, ready().seal.root));
+  refuses('BAD_SIGNATURE', () => checkProof({ ...proof, steps: proof.steps.slice(1) }, mine, seal.root));
+});
