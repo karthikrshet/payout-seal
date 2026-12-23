@@ -38,3 +38,8 @@ test('wrong counts and control sums are refused', () => {
   refuses('INVALID_FILE', () => parseFile(edit('<NbOfTxs>3', '<NbOfTxs>4')), 'says 4');
   refuses('INVALID_FILE', () => parseFile(edit(/<CtrlSum>[\d.]+/, '<CtrlSum>1.00')), 'control sum');
 });
+
+test('elements that are not understood are reported', () => {
+  const { unread } = parseFile(toPain001(undefined, { transfer: '<UltmtCdtr><Nm>Someone else</Nm></UltmtCdtr>' }));
+  assert.deepEqual(unread, ['element PmtInf/CdtTrfTxInf/UltmtCdtr/Nm']);
+});
