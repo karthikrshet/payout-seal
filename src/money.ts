@@ -12,3 +12,19 @@ export function exponentOf(currency: string): number {
   if (!KNOWN.has(currency)) throw new SealError('INVALID_FILE', `Unknown currency "${currency}"`);
   return EXPONENTS[currency] ?? 2;
 }
+
+/**
+ * Only plain decimals with a dot are accepted. `1,000` or `1.000` can mean
+ * different amounts in different countries, so anything ambiguous is refused.
+ */
+export function parseAmount(text: string, currency: string, allowZero = false): bigint {
+  const exponent = exponentOf(currency);
+  const match = /^(\d{1,15})(?:\.(\d+))?$/.exec(text);
+  const fraction = match?.[2] ?? '';
+  if (!match || fraction.length > exponent) {
+    throw new SealError('INVALID_FILE', `"${text}" is not a valid ${currency} amount`);
+  }
+  const minor = BigInt(match[1]! + fraction.padEnd(exponent, '0'));
+  if (minor === 0n && !allowZero) throw new SealError('INVALID_FILE', 'Amounts must be greater than zero');
+  return minor;
+}
