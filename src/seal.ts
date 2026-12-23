@@ -205,3 +205,31 @@ function compareFile(seal: Seal, bytes: Uint8Array, policy: Policy, allowConvert
   }
   return { match: 'converted', parsed };
 }
+
+export interface ApproveInput {
+  seal: Seal;
+  /** The file itself: approvers sign what they can see, never only a hash. */
+  bytes: Uint8Array;
+  policy: Policy;
+  approver: { id: string; key: KeyObject };
+  /** The approver's own payee book, so a maker cannot leave out warnings. */
+  payeeBook?: PayeeBook;
+  now?: number;
+}
+
+export function approve({ seal, bytes, policy, approver, payeeBook = {}, now = Date.now() }: ApproveInput): Seal {
+  checkSeal(seal, policy);
+  const { parsed } = compareFile(seal, bytes, policy, false);
+  const missing = warningsOf(parsed, payeeBook).filter(({ text }) => !seal.warnings.some((warning) => warning.text === text));
+  if (missing.length > 0) {
+    throw new SealError('NOT_COVERED', 'The maker left out warnings', missing.map(({ text }) => text));
+  }
+  const person = findPerson(policy, approver.id, 'approver');
+  checkKey(approver.key, person.publicKey, approver.id);
+  if (approver.id === seal.maker) throw new SealError('NOT_ALLOWED', 'The maker cannot approve their own file');
+  if (seal.approvals.some((approval) => approval.approver === approver.id)) {
+    throw new SealError('NOT_ALLOWED', `${approver.id} has already approved this file`);
+  }
+  const signature = signBytes(approvalBytes(seal, approver.id, now), approver.key);
+  return { ...seal, approvals: [...seal.approvals, { approver: approver.id, approvedAt: now, signature }] };
+}
