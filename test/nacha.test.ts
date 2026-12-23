@@ -26,3 +26,7 @@ test('wrong NACHA totals and hashes are refused', () => {
 test('debits are refused', () => {
   refuses('INVALID_FILE', () => parseFile(toNacha([{ ...list[0]!, code: '27' }])), 'not a payout');
 });
+
+test('a mistyped routing number is refused', () => {
+  refuses('INVALID_FILE', () => parseFile(toNacha([{ ...list[0]!, routing: '021000022' }])), 'Routing number');
+});
