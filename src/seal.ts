@@ -233,3 +233,16 @@ export function approve({ seal, bytes, policy, approver, payeeBook = {}, now = D
   const signature = signBytes(approvalBytes(seal, approver.id, now), approver.key);
   return { ...seal, approvals: [...seal.approvals, { approver: approver.id, approvedAt: now, signature }] };
 }
+
+function checkApprovals(seal: Seal, policy: Policy): void {
+  const seen = new Set<string>();
+  for (const { approver, approvedAt, signature } of seal.approvals) {
+    const person = findPerson(policy, approver, 'approver');
+    if (approver === seal.maker) throw new SealError('NOT_ALLOWED', 'The maker approved their own file');
+    if (seen.has(approver)) throw new SealError('BAD_SIGNATURE', `${approver} is counted twice`);
+    seen.add(approver);
+    if (!isSigned(approvalBytes(seal, approver, approvedAt), signature, person.publicKey)) {
+      throw new SealError('BAD_SIGNATURE', `The approval of ${approver} does not match`);
+    }
+  }
+}
