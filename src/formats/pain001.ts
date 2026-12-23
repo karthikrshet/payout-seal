@@ -68,3 +68,23 @@ function findUnread(node: unknown, path = ''): string[] {
     return [child].flat().flatMap((item) => findUnread(item, path ? `${path}/${name}` : name));
   });
 }
+
+function readTransfer(transfer: Node): Payout {
+  const amount = children(children(transfer, 'Amt')[0], 'InstdAmt')[0];
+  const currency = String(amount?.['@Ccy'] ?? '');
+  const iban = value(transfer, 'CdtrAcct/Id/IBAN');
+  const other = value(transfer, 'CdtrAcct/Id/Othr/Id');
+  if (iban && other) throw new SealError('INVALID_FILE', 'A payout has both an IBAN and another account number');
+  const bankCodes = ['BICFI', 'BIC', 'ClrSysMmbId/MmbId']
+    .map((path) => value(transfer, `CdtrAgt/FinInstnId/${path}`)).filter(Boolean);
+  if (bankCodes.length > 1) throw new SealError('INVALID_FILE', 'A payout has more than one bank code');
+  return makePayout({
+    id: value(transfer, 'PmtId/EndToEndId'),
+    payeeName: value(transfer, 'Cdtr/Nm'),
+    account: iban || other,
+    bank: bankCodes[0] ?? '',
+    amountMinor: parseAmount(value(transfer, 'Amt/InstdAmt'), currency),
+    currency,
+    reference: value(transfer, 'RmtInf/Ustrd'),
+  });
+}
