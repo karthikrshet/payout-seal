@@ -52,3 +52,10 @@ test('a converted bank file is accepted only when asked for', () => {
   refuses('CONTENT_CHANGED', () => verifyFile({ seal, bytes, policy, now: NOW }), 'converted file');
   assert.equal(verifyFile({ seal, bytes, policy, now: NOW, allowConverted: true }).match, 'converted');
 });
+
+test('a converted file with data nobody approved is refused', () => {
+  const { seal } = sealed();
+  const check = (bytes: Buffer, rules = policy) => verifyFile({ seal, bytes, policy: rules, now: NOW, allowConverted: true });
+  refuses('NOT_COVERED', () => check(toPain001(rows, { transfer: '<UltmtCdtr><Nm>X</Nm></UltmtCdtr>' })), 'UltmtCdtr');
+  refuses('NOT_COVERED', () => check(toPain001(rows, { debtor: 'GB29NWBK60161331926819' })), 'GB29');
+});
