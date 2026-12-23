@@ -13,3 +13,8 @@ test('a CSV file is read', () => {
   assert.equal(payouts[0]?.amountMinor, 1_250_000n);
   assert.equal(payouts[2]?.payeeName, 'Müller & Söhne');
 });
+
+test('quotes, semicolons and Windows line endings are read', () => {
+  const file = parse('id;Payee Name;account;amount;currency\r\n1;"Smith; ""Joe"" Ltd";123;5.00;USD\r\n');
+  assert.equal(file.payouts[0]?.payeeName, 'Smith; "Joe" Ltd');
+});
