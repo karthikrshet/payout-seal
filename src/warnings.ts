@@ -11,3 +11,11 @@ export function rememberPayees(book: PayeeBook, payouts: readonly Payout[]): Pay
   const entries = payouts.map(({ payeeName, account, bank }) => [keyOf(payeeName), { account, bank }]);
   return { ...book, ...Object.fromEntries(entries) as PayeeBook };
 }
+
+export type WarningKind = 'BANK_DETAILS_CHANGED' | 'NEW_PAYEE' | 'SHARED_ACCOUNT' | 'POSSIBLE_DUPLICATE' | 'UNREAD_DATA';
+
+export interface Warning {
+  readonly kind: WarningKind;
+  readonly payoutId: string;
+  readonly text: string;
+}
