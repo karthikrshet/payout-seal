@@ -174,3 +174,34 @@ function checkSeal(seal: Seal, policy: Policy): void {
   if (root !== seal.root) throw new SealError('BAD_SIGNATURE', 'The rows in the seal were edited');
   if (!signed) throw new SealError('BAD_SIGNATURE', `The signature of ${seal.maker} does not match`);
 }
+
+export type Match = 'exact' | 'converted';
+
+/**
+ * `exact`: the same bytes that were approved. `converted`: another file with
+ * the same payouts, for example a bank file generated from an approved CSV.
+ */
+function compareFile(seal: Seal, bytes: Uint8Array, policy: Policy, allowConverted: boolean): { match: Match; parsed: ParsedFile } {
+  const parsed = parseFile(bytes);
+  // Checked even when the bytes are identical: a dishonest maker could seal
+  // rows or totals that differ from the file the approvers looked at.
+  const changes = describeChanges(seal, parsed.payouts);
+  if (changes.length > 0) throw new SealError('CONTENT_CHANGED', 'The payouts are not the ones that were approved', changes);
+  if (JSON.stringify(totalsOf(parsed.payouts)) !== JSON.stringify(seal.totals)) {
+    throw new SealError('INVALID_SEAL', 'The totals in the seal do not match the file');
+  }
+  if (sha256(bytes).toString('base64url') === seal.file.sha256) return { match: 'exact', parsed };
+  if (!allowConverted) {
+    throw new SealError('CONTENT_CHANGED', 'The payouts match, but the file itself is different', [
+      'If this is a bank file made from the approved one, verify it as a converted file',
+    ]);
+  }
+  if (parsed.unread.length > 0) {
+    throw new SealError('NOT_COVERED', 'The converted file has data nobody approved', parsed.unread);
+  }
+  const debtors = parsed.debtors.filter((debtor) => !seal.debtors.includes(debtor) && !policy.debtors?.includes(debtor));
+  if (debtors.length > 0) {
+    throw new SealError('NOT_COVERED', 'The converted file takes money from an account nobody approved', debtors);
+  }
+  return { match: 'converted', parsed };
+}
