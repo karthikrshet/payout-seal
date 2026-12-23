@@ -130,3 +130,14 @@ function releaseCommand(path: string): void {
   line('Released', good(outPath));
   line('Log', `entry ${entry.number}, head ${entry.hash}`);
 }
+
+function proveCommand(path: string): void {
+  console.log(JSON.stringify(provePayout(readJson<Seal>(sealPath(path)), option('id')), null, 2));
+}
+
+function logCommand(path: string): void {
+  const entries = readLog(path);
+  for (const { number, at, event, note } of entries) line(String(number), `${at} ${event} ${note}`);
+  line('Log', good(`${entries.length} entries, none changed`));
+  line('Head', entries.at(-1)?.hash ?? 'empty');
+}
