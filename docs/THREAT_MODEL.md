@@ -34,3 +34,9 @@ The payouts people approved are the payouts the bank receives, once.
 - **A shortened log.** Cutting the newest entries leaves a valid shorter log. Record the head printed by `release` somewhere else, then use `checkHead`.
 - **The computer that runs the tool.** Malware on the release machine can upload whatever it wants.
 - **Payee book quality.** Warnings are only as good as the accounts recorded in it.
+
+## Assumptions
+
+- Each approver runs their own copy of the tool, with their own policy and payee book.
+- The release machine gets its policy from a trusted place, not from the folder with the payout files.
+- Cryptography comes from Node.js: Ed25519, SHA-256, scrypt and AES-256-GCM.
