@@ -13,3 +13,9 @@ test('a key file opens with its passphrase and signs', () => {
   assert.equal(isSigned(Buffer.from('a'), signBytes(Buffer.from('a'), key), file.publicKey), true);
   assert.equal(isSigned(Buffer.from('b'), signBytes(Buffer.from('a'), key), file.publicKey), false);
 });
+
+test('wrong passphrases and edited key files are refused', () => {
+  refuses('INVALID_KEY', () => openKeyFile(file, 'wrong passphrase'));
+  refuses('INVALID_KEY', () => openKeyFile({ ...file, publicKey: createKeyFile(passphrase).publicKey }, passphrase));
+  refuses('INVALID_KEY', () => createKeyFile('short'));
+});
