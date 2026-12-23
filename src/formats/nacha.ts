@@ -16,3 +16,19 @@ export function isValidRouting(routing: string): boolean {
   const weights = [3, 7, 1, 3, 7, 1, 3, 7, 1];
   return [...routing].reduce((sum, digit, i) => sum + Number(digit) * weights[i]!, 0) % 10 === 0;
 }
+
+function readEntry(line: string, addenda: readonly string[]): Payout {
+  const code = cut(line, 2, 3);
+  if (!CREDITS.has(code)) throw new SealError('INVALID_FILE', `NACHA transaction code ${code} is not a payout`);
+  const routing = cut(line, 4, 12);
+  if (!isValidRouting(routing)) throw new SealError('INVALID_FILE', `Routing number ${routing} is not valid`);
+  return makePayout({
+    id: cut(line, 80, 94).trim(),
+    payeeName: cut(line, 55, 76),
+    account: cut(line, 13, 29).trim(),
+    bank: routing,
+    amountMinor: digits(cut(line, 30, 39), 'amount'),
+    currency: 'USD',
+    reference: addenda.map((record) => cut(record, 4, 83).trim()).join(' ') || cut(line, 40, 54).trim(),
+  });
+}
