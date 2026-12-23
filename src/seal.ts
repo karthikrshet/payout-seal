@@ -49,3 +49,5 @@ function sealRow(payout: Payout, salt: string): SealedRow {
 export function rowBytes(row: SealedRow): Buffer {
   return encodeFields([row.id, row.salt, ...PAYOUT_FIELDS.map((field) => row.fields[field])]);
 }
+
+const byId = <T extends { id: string }>(items: readonly T[]): T[] => [...items].sort((a, b) => (a.id < b.id ? -1 : 1));
