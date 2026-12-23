@@ -43,3 +43,30 @@ export function splitCsv(text: string, separator: string): string[][] {
   if (row.length > 0) rows.push(row);
   return rows;
 }
+
+const COLUMNS = {
+  id: ['id', 'payout_id', 'payment_id', 'end_to_end_id'],
+  payeeName: ['name', 'payee', 'payee_name', 'beneficiary', 'beneficiary_name', 'vendor', 'supplier'],
+  account: ['account', 'account_number', 'iban', 'beneficiary_account'],
+  bank: ['bank', 'bank_code', 'bic', 'swift', 'routing_number', 'sort_code', 'ifsc'],
+  amount: ['amount'],
+  currency: ['currency'],
+  reference: ['reference', 'memo', 'remarks', 'narration', 'invoice'],
+} as const;
+type Column = keyof typeof COLUMNS;
+
+function mapColumns(header: readonly string[]): { index: Map<Column, number>; unread: string[] } {
+  const index = new Map<Column, number>();
+  const unread: string[] = [];
+  header.forEach((title, position) => {
+    const key = title.trim().toLowerCase().replace(/[ -]/g, '_');
+    const column = (Object.keys(COLUMNS) as Column[]).find((name) => (COLUMNS[name] as readonly string[]).includes(key));
+    if (!column) unread.push(`column "${title.trim()}"`);
+    else if (index.has(column)) throw new SealError('INVALID_FILE', `Two columns could be the ${column}`);
+    else index.set(column, position);
+  });
+  for (const column of ['id', 'payeeName', 'account', 'amount', 'currency'] as const) {
+    if (!index.has(column)) throw new SealError('INVALID_FILE', `The CSV has no ${column} column`);
+  }
+  return { index, unread };
+}
