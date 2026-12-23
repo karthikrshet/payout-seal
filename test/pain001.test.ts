@@ -17,3 +17,8 @@ test('XML that parsers read differently is refused', () => {
     refuses('INVALID_FILE', () => parseFile(edit('>12500.00<', `>${amount}<`)));
   }
 });
+
+test('DOCTYPE and external entities are refused', () => {
+  const doctype = '?>\n<!DOCTYPE x [<!ENTITY a SYSTEM "file:///etc/passwd">]>';
+  refuses('INVALID_FILE', () => parseFile(edit('?>', doctype)));
+});
