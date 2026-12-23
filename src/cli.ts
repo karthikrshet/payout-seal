@@ -27,3 +27,21 @@ const { values, positionals } = parseArgs({
     help: { type: 'boolean', default: false },
   },
 });
+
+function readJson<T>(path: string): T {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as T;
+  } catch {
+    throw new SealError('INVALID_FILE', `Cannot read ${path}`);
+  }
+}
+
+function writeJson(path: string, value: unknown, flag: 'w' | 'wx' = 'w'): void {
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, { flag, mode: 0o600 });
+}
+
+function option(name: 'as' | 'key' | 'out' | 'id'): string {
+  const value = values[name];
+  if (!value) throw new SealError('INVALID_FILE', `Missing --${name}`);
+  return value;
+}
