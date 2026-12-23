@@ -76,3 +76,7 @@ function checkDebtors(debtors: readonly string[], policy: Policy): void {
     throw new SealError('NOT_ALLOWED', 'The file takes money from an account the policy does not list', unknown);
   }
 }
+
+function checkKey(key: KeyObject, publicKey: string, id: string): void {
+  if (exportPublicKey(key) !== publicKey) throw new SealError('INVALID_KEY', `This key does not belong to ${id}`);
+}
