@@ -37,3 +37,11 @@ test('the same payouts under a new seal or format are refused', () => {
   refuses('ALREADY_RELEASED', () =>
     release({ ...ready(), bytes: toPain001(), allowConverted: true, logPath, outPath: out('4.xml') }));
 });
+
+test('a changed file is never written or logged', () => {
+  const { logPath, out } = folder();
+  const bytes = toCsv([{ ...rows[0]!, amount: '1.00' }, ...rows.slice(1)]);
+  refuses('CONTENT_CHANGED', () => release({ ...ready(), bytes, logPath, outPath: out('1.csv') }));
+  assert.equal(existsSync(out('1.csv')), false);
+  assert.deepEqual(readLog(logPath), []);
+});
