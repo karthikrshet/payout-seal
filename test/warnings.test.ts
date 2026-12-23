@@ -18,3 +18,10 @@ test('changed bank details are flagged with masked accounts', () => {
   assert.equal(changed?.kind, 'BANK_DETAILS_CHANGED');
   assert.equal(changed?.text, 'Northwind Traders was paid on ****3000 before, now ****6819');
 });
+
+test('shared accounts and possible duplicates are flagged', () => {
+  const list = parseFile(toCsv([rows[0]!, { ...rows[0]!, id: 'P-2' }, { ...rows[0]!, id: 'P-3', name: 'Other Ltd', amount: '1.00' }])).payouts;
+  const found = kinds(list, rememberPayees({}, list.slice(0, 1)));
+  assert.ok(found.includes('POSSIBLE_DUPLICATE P-2'));
+  assert.ok(found.includes('SHARED_ACCOUNT P-3'));
+});
