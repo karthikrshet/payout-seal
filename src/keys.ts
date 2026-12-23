@@ -13,3 +13,28 @@ export function importPublicKey(text: string): KeyObject {
   if (!/^[\w-]{43}$/.test(text)) throw new SealError('INVALID_KEY', 'A public key must be 32 bytes in base64url');
   return createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x: text } });
 }
+
+/** scrypt with 128 MB of memory makes guessing passphrases slow and expensive. */
+const SCRYPT = { N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
+
+export interface KeyFile {
+  readonly version: 1;
+  readonly publicKey: string;
+  readonly salt: string;
+  readonly iv: string;
+  readonly tag: string;
+  readonly encrypted: string;
+}
+
+export function createKeyFile(passphrase: string): KeyFile {
+  if (passphrase.length < 12) throw new SealError('INVALID_KEY', 'Use a passphrase of at least 12 characters');
+  const { privateKey } = generateKeyPairSync('ed25519');
+  const publicKey = exportPublicKey(privateKey);
+  const salt = randomBytes(16);
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', scryptSync(passphrase, salt, 32, SCRYPT), iv);
+  cipher.setAAD(Buffer.from(publicKey));
+  const encrypted = Buffer.concat([cipher.update(privateKey.export({ format: 'der', type: 'pkcs8' })), cipher.final()]);
+  const text = (bytes: Buffer): string => bytes.toString('base64url');
+  return { version: 1, publicKey, salt: text(salt), iv: text(iv), tag: text(cipher.getAuthTag()), encrypted: text(encrypted) };
+}
