@@ -30,3 +30,9 @@ test('debits are refused', () => {
 test('a mistyped routing number is refused', () => {
   refuses('INVALID_FILE', () => parseFile(toNacha([{ ...list[0]!, routing: '021000022' }])), 'Routing number');
 });
+
+test('data after the end of a NACHA file is refused', () => {
+  const lines = toNacha(list).toString().trimEnd().split('\n');
+  refuses('INVALID_FILE', () => parseFile(Buffer.from([...lines, lines[2]].join('\n'))), 'after its end');
+  refuses('INVALID_FILE', () => parseFile(Buffer.from(lines.slice(0, 3).join('\n'))), 'no control record');
+});
