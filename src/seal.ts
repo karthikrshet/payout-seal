@@ -69,3 +69,10 @@ function statement(seal: Unsigned): Buffer {
 
 const approvalBytes = (seal: Unsigned, approver: string, approvedAt: number): Buffer =>
   encodeFields(['payout-seal/approval/v1', statement(seal), approver, String(approvedAt)]);
+
+function checkDebtors(debtors: readonly string[], policy: Policy): void {
+  const unknown = policy.debtors ? debtors.filter((debtor) => !policy.debtors!.includes(debtor)) : [];
+  if (unknown.length > 0) {
+    throw new SealError('NOT_ALLOWED', 'The file takes money from an account the policy does not list', unknown);
+  }
+}
