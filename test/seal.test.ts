@@ -59,3 +59,10 @@ test('a converted file with data nobody approved is refused', () => {
   refuses('NOT_COVERED', () => check(toPain001(rows, { transfer: '<UltmtCdtr><Nm>X</Nm></UltmtCdtr>' })), 'UltmtCdtr');
   refuses('NOT_COVERED', () => check(toPain001(rows, { debtor: 'GB29NWBK60161331926819' })), 'GB29');
 });
+
+test('two approvals are needed above the limit, one below it', () => {
+  const { bytes, seal } = sealed(rows, ['bob']);
+  refuses('NEEDS_APPROVAL', () => verifyFile({ seal, bytes, policy, now: NOW }), 'Needs 2 approvals, has 1');
+  const small = sealed(rows.slice(1), ['bob']);
+  assert.deepEqual(verifyFile({ ...small, policy, now: NOW }).approvers, ['bob']);
+});
