@@ -28,3 +28,10 @@ export function parseAmount(text: string, currency: string, allowZero = false): 
   if (minor === 0n && !allowZero) throw new SealError('INVALID_FILE', 'Amounts must be greater than zero');
   return minor;
 }
+
+export function formatAmount(minor: bigint, currency: string): string {
+  const exponent = exponentOf(currency);
+  const digits = minor.toString().padStart(exponent + 1, '0');
+  const whole = digits.slice(0, digits.length - exponent).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${currency} ${exponent ? `${whole}.${digits.slice(-exponent)}` : whole}`;
+}
