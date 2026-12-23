@@ -17,3 +17,11 @@ Reads CSV, ISO 20022 `pain.001` and NACHA files.
 ## The problem
 
 Most companies approve payouts in one system and upload a file to the bank from another. In between, the file sits in a folder, an inbox or on an SFTP server. Anyone who can write there can replace an account number. The total stays the same, the approvals are real, and the bank pays the attacker.
+
+## How it works
+
+![The maker seals the file, approvers sign it, and the release step compares every payout with the seal](docs/images/how-it-works.png)
+
+1. **Seal.** The maker's tool reads the file, hashes every field of every payout and signs the result.
+2. **Approve.** Each approver sees the total, the largest payout and all warnings, taken from the file itself, and signs with their own key.
+3. **Release.** Just before the upload, the file is compared with the seal. It has to match, with enough approvals, in time, and only once.
