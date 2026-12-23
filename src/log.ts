@@ -47,3 +47,20 @@ export function checkHead(entries: readonly LogEntry[], head: string): void {
     throw new SealError('LOG_BROKEN', 'The log no longer contains the entry you recorded');
   }
 }
+
+/** Creating a file with `wx` is atomic, so two releases can never overlap. */
+export function withLock<T>(path: string, action: () => T): T {
+  const lock = `${path}.lock`;
+  let handle: number;
+  try {
+    handle = openSync(lock, 'wx');
+  } catch {
+    throw new SealError('ALREADY_RELEASED', `Another release is running. If it crashed, delete ${lock}`);
+  }
+  try {
+    return action();
+  } finally {
+    closeSync(handle);
+    rmSync(lock);
+  }
+}
