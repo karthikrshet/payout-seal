@@ -17,3 +17,14 @@ export interface Payout {
 /** Order used for hashing. */
 export const PAYOUT_FIELDS = ['id', 'payeeName', 'account', 'bank', 'amountMinor', 'currency', 'reference'] as const;
 export type PayoutField = (typeof PAYOUT_FIELDS)[number];
+
+const HIDDEN = /[\p{Cc}\p{Cs}\p{Co}\p{Zl}\p{Zp}\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/u;
+
+function clean(value: string, label: string, required: boolean): string {
+  const text = value.normalize('NFC').trim().replace(/ {2,}/g, ' ');
+  if (required && text === '') throw new SealError('INVALID_FILE', `${label} is empty`);
+  if (text.length > 140) throw new SealError('INVALID_FILE', `${label} is too long`);
+  if (HIDDEN.test(text)) throw new SealError('INVALID_FILE', `${label} contains hidden characters`);
+  if (/^[=@]/.test(text)) throw new SealError('INVALID_FILE', `${label} starts like a spreadsheet formula`);
+  return text;
+}
