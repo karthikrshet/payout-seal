@@ -28,3 +28,8 @@ test('repeated elements are refused', () => {
   refuses('INVALID_FILE', () => parseFile(edit('</IBAN></Id>', '</IBAN><Othr><Id>999</Id></Othr></Id>')));
   refuses('INVALID_FILE', () => parseFile(edit('</Nm></Cdtr>', '</Nm><Nm>Mallory</Nm></Cdtr>')));
 });
+
+test('other namespaces and prefixes are refused', () => {
+  refuses('INVALID_FILE', () => parseFile(edit('pain.001.001.09', 'pain.008.001.08')));
+  refuses('INVALID_FILE', () => parseFile(edit('<GrpHdr>', '<GrpHdr><x:Nm xmlns:x="y">a</x:Nm>')));
+});
