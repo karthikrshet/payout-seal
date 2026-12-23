@@ -47,3 +47,20 @@ function checkPeople(people: readonly Person[]): number {
   }
   return people.filter(({ roles }) => roles.includes('approver')).length;
 }
+
+export function checkPolicy(policy: Policy): Policy {
+  const invalid = (reason: string): never => {
+    throw new SealError('INVALID_POLICY', reason);
+  };
+  if (policy?.version !== 1) invalid('Unsupported policy version');
+  const approvers = checkPeople(policy.people);
+  const reachable = (count: number): boolean => Number.isInteger(count) && count >= 1 && count <= approvers;
+  if (!Array.isArray(policy.tiers) || policy.tiers.length === 0) invalid('At least one tier is required');
+  for (const tier of policy.tiers) {
+    parseAmount(tier.above, tier.currency, true);
+    if (!reachable(tier.approvals)) invalid(`A ${tier.currency} tier needs between 1 and ${approvers} approvals`);
+  }
+  if (!reachable(policy.approvalsForChangedBankDetails)) invalid('approvalsForChangedBankDetails cannot be reached');
+  if (!(policy.validHours > 0 && policy.validHours <= 168)) invalid('validHours must be between 0 and 168');
+  return policy;
+}
