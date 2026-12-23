@@ -246,3 +246,32 @@ function checkApprovals(seal: Seal, policy: Policy): void {
     }
   }
 }
+
+export interface VerifyInput {
+  seal: Seal;
+  bytes: Uint8Array;
+  policy: Policy;
+  /** Accept a different file format with the same payouts. */
+  allowConverted?: boolean;
+  now?: number;
+}
+
+export interface Verified {
+  readonly match: Match;
+  readonly approvers: readonly string[];
+  readonly payouts: readonly Payout[];
+}
+
+export function verifyFile({ seal, bytes, policy, allowConverted = false, now = Date.now() }: VerifyInput): Verified {
+  checkSeal(seal, policy);
+  const { match, parsed } = compareFile(seal, bytes, policy, allowConverted);
+  checkApprovals(seal, policy);
+  const required = needed(seal, policy);
+  if (seal.approvals.length < required) {
+    throw new SealError('NEEDS_APPROVAL', `Needs ${required} approvals, has ${seal.approvals.length}`);
+  }
+  if (now > seal.createdAt + policy.validHours * 3_600_000) {
+    throw new SealError('EXPIRED', `The seal is older than ${policy.validHours} hours`);
+  }
+  return { match, approvers: seal.approvals.map(({ approver }) => approver), payouts: parsed.payouts };
+}
