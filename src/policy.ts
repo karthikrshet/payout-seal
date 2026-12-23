@@ -85,3 +85,9 @@ export function policyFingerprint(policy: Policy): string {
     'debtors', policy.debtors ? 'listed' : 'any', ...(policy.debtors ?? []),
   ]).toString('base64url');
 }
+
+export function findPerson(policy: Policy, id: string, role: 'maker' | 'approver'): Person {
+  const person = policy.people.find((candidate) => candidate.id === id);
+  if (!person?.roles.includes(role)) throw new SealError('NOT_ALLOWED', `${id} is not ${role === 'maker' ? 'a maker' : 'an approver'} in this policy`);
+  return person;
+}
