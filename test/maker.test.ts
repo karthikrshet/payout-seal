@@ -30,3 +30,9 @@ test('rows that differ from the file are caught when approving', () => {
   const mixed = resign(evil, { file: honest.file, warnings: [] });
   refuses('CONTENT_CHANGED', () => approve({ seal: mixed, bytes: toCsv(), policy, approver: bob, payeeBook: known }), 'account');
 });
+
+test('a total that is too low is caught when approving', () => {
+  const seal = createSeal({ bytes: toCsv(), fileName: 'p.csv', policy, maker, payeeBook: known });
+  const low = resign(seal, { totals: { EUR: '100' } });
+  refuses('INVALID_SEAL', () => approve({ seal: low, bytes: toCsv(), policy, approver: bob, payeeBook: known }), 'totals');
+});
